@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.1.7">
+<meta name="app-version" content="1.1.8">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -36,6 +36,12 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 #updateNotice p{margin:0 0 12px;font-weight:700;font-size:17px;color:#624b00}
 #updateApp{background:#2563eb;color:white;font-size:19px;font-weight:700;padding:15px 30px;min-width:220px;box-shadow:0 4px 0 #1746a0}
 #updateApp:focus{outline:3px solid #f2c94c;outline-offset:3px}
+#releaseOverlay{display:none;position:fixed;inset:0;z-index:50;background:#17203399;align-items:center;justify-content:center;padding:18px}
+#releaseCard{width:min(100%,480px);background:white;border-radius:20px;padding:24px;box-shadow:0 16px 50px #0003}
+#releaseCard h2{margin:0 0 8px;font-size:22px;color:#174ea6}
+#releaseCard p{margin:0 0 14px;color:#526078}
+#releaseList{margin:0 0 20px;padding-left:22px;line-height:1.8}
+#releaseClose{width:100%;background:#2563eb;color:white;font-weight:700}
 #stickerEffect{position:fixed;inset:0;z-index:30;pointer-events:none;display:none;align-items:center;justify-content:center}
 #stickerEffect.show-effect{display:flex}
 .effect-center{font-size:clamp(90px,22vw,170px);animation:pop .65s ease-out both;filter:drop-shadow(0 8px 12px #0002)}
@@ -52,7 +58,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.1.7</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.1.8</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -85,10 +91,18 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   </div>
   <div class="full-message" id="fullMessage"></div>
 </section>
+<div id="releaseOverlay" role="dialog" aria-modal="true" aria-labelledby="releaseTitle">
+  <div id="releaseCard">
+    <h2 id="releaseTitle">アップデート完了！</h2>
+    <p id="releaseVersion"></p>
+    <ul id="releaseList"></ul>
+    <button id="releaseClose">OK</button>
+  </div>
+</div>
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.1.7";
+ const APP_VERSION = "1.1.8";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -126,6 +140,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
          let saved = "";
          try { saved = localStorage.getItem("koe-message-app-v3") || ""; } catch(e) {}
          const target = new URL(manifest.appUrl || APP_URL, APP_URL);
+         try { localStorage.setItem("koe-message-pending-release", JSON.stringify({version:latest, notes:manifest.releaseNotes || []})); } catch(e) {}
          target.searchParams.set("app_update", latest + "-" + Date.now());
          if (location.protocol === "file:" && saved) {
            target.hash = "restore=" + encodeURIComponent(saved);
@@ -151,6 +166,36 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    ["🙏","お願いします"],["❤️","ありがとう"],["🎉","やった！"],["🤔","考え中"]
  ];
  const storageKey="koe-message-app-v3";
+ // 更新直後のお知らせ。URL経由の情報も使い、古い版からの更新でも表示する。
+ try {
+   const params = new URLSearchParams(location.search);
+   const queryNotes = params.get("release_notes");
+   let release = null;
+   if (queryNotes) release = {version: APP_VERSION, notes: JSON.parse(decodeURIComponent(queryNotes))};
+   if (!release) release = JSON.parse(localStorage.getItem("koe-message-pending-release") || "null");
+   if (release && release.version === APP_VERSION) {
+     $("releaseVersion").textContent = "バージョン " + release.version + " の変更内容";
+     const list = $("releaseList");
+     (Array.isArray(release.notes) ? release.notes : []).forEach(note => {
+       const item = document.createElement("li");
+       item.textContent = String(note);
+       list.append(item);
+     });
+     if (!list.children.length) {
+       const item = document.createElement("li");
+       item.textContent = "アプリを最新バージョンに更新しました。";
+       list.append(item);
+     }
+     $("releaseOverlay").style.display = "flex";
+     localStorage.removeItem("koe-message-pending-release");
+     $("releaseClose").addEventListener("click", () => {
+       $("releaseOverlay").style.display = "none";
+       params.delete("release_notes");
+       history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params.toString() : ""));
+     });
+   }
+ } catch(e) {}
+
  try {
    const match = location.hash.match(/(?:^#|&)restore=([^&]+)/);
    if (match && !localStorage.getItem(storageKey)) {
