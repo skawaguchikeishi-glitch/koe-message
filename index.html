@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.2.0">
+<meta name="app-version" content="1.2.1">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -49,7 +49,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .effect-caption{font-size:clamp(22px,5vw,34px);font-weight:800;color:#243044;background:white;border:2px solid #dce3ed;border-radius:999px;padding:8px 22px;box-shadow:0 6px 20px #24304422;animation:pop .65s ease-out both}
 .effect-ring{position:absolute;width:40px;height:40px;border:5px solid #8bb8ff;border-radius:50%;animation:ring .65s ease-out both}
 .effect-particle{position:absolute;font-size:30px;animation:particle .7s ease-out both}
-@keyframes pop{0%{transform:scale(.2) rotate(-18deg);opacity:0}35%{transform:scale(1.2) rotate(8deg);opacity:1}75%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(.9);opacity:0}}
+@keyframes pop{0%{transform:scale(.2) rotate(-18deg);opacity:0}35%{transform:scale(1.2) rotate(8deg);opacity:1}75%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(9);opacity:0}}
 @keyframes particle{0%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2);opacity:0}}
 @media(max-width:480px){body{padding:12px}.top h1{font-size:19px}.message{font-size:22px}.main{padding-right:68px}.sticker-grid{right:5px;width:56px;max-height:72vh}.sticker{width:44px;min-height:50px}.sticker .emoji{font-size:24px}}
@@ -104,7 +104,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.2.0";
+ const APP_VERSION = "1.2.1";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -260,7 +260,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    void effect.offsetWidth;
    effect.classList.add("show-effect");
    clearTimeout(playEffect.timer);
-   playEffect.timer=setTimeout(()=>effect.classList.remove("show-effect"),1500);
+   playEffect.timer=setTimeout(()=>effect.classList.remove("show-effect"),3000);
  }
  function renderStickers(){
    const grid=$("stickerGrid");grid.replaceChildren();
