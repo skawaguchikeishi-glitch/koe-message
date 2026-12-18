@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.2.8">
+<meta name="app-version" content="1.2.9">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -46,9 +46,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 #updateApp{background:#2563eb;color:white;font-size:19px;font-weight:700;padding:15px 30px;min-width:220px;box-shadow:0 4px 0 #1746a0}
 #updateApp:focus{outline:3px solid #f2c94c;outline-offset:3px}
 #releaseOverlay{display:none;position:fixed;inset:0;z-index:50;background:#17203399;align-items:center;justify-content:center;padding:18px}
-#releaseCard{width:min(100%,480px);background:white;border-radius:20px;padding:24px;box-shadow:0 16px 50px #0003}
-#releaseCard h2{margin:0 0 8px;font-size:22px;color:#174ea6}
-#releaseCard p{margin:0 0 14px;color:#526078}
+#releaseCard{width:min(100%,480px);background:var(--release-bg,#ffffff);color:var(--release-text,#243044);border:2px solid var(--release-border,#dce3ed);border-radius:20px;padding:24px;box-shadow:0 16px 50px #0003}
+#releaseCard h2{margin:0 0 8px;font-size:22px;color:var(--release-title,#174ea6)}
+#releaseCard p{margin:0 0 14px;color:var(--release-text,#526078)}
+#releaseList{color:var(--release-text,#243044)}
 #releaseList{margin:0 0 20px;padding-left:22px;line-height:1.8}
 #releaseClose{width:100%;background:#2563eb;color:white;font-weight:700}
 #stickerEffect{position:fixed;inset:0;z-index:30;pointer-events:none;display:none;align-items:center;justify-content:center}
@@ -127,7 +128,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.2.8";
+ const APP_VERSION = "1.2.9";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -287,6 +288,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    document.documentElement.style.setProperty("--announcement-bg",night?"#f8fafc":t[2]);
    document.documentElement.style.setProperty("--announcement-text",night?"#243044":t[1]);
    document.documentElement.style.setProperty("--announcement-border",night?"#cbd5e1":"#dce3ed");
+    document.documentElement.style.setProperty("--release-bg",night?"#fff7d6":"#ffffff");
+    document.documentElement.style.setProperty("--release-text",night?"#493800":"#243044");
+    document.documentElement.style.setProperty("--release-title",night?"#493800":"#174ea6");
+    document.documentElement.style.setProperty("--release-border",night?"#f2c94c":"#dce3ed");
    $("themeSelect").value=currentTheme;
  }
  function renderAnnouncements(){
