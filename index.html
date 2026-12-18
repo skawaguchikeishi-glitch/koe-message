@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.1.8">
+<meta name="app-version" content="1.1.9">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -58,7 +58,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.1.8</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.1.9</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -102,7 +102,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.1.8";
+ const APP_VERSION = "1.1.9";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -277,21 +277,52 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  });
  $("displayMessage").addEventListener("click",display);
  const voiceSelect=$("voiceSelect");
+ function languageLabel(lang){
+   const code=(lang||"").toLowerCase();
+   const labels=[
+     [/^ja/,"日本語"],[/^fr/,"フランス語"],[/^en/,"英語"],[/^de/,"ドイツ語"],
+     [/^es/,"スペイン語"],[/^it/,"イタリア語"],[/^ko/,"韓国語"],[/^zh/,"中国語"],
+     [/^pt/,"ポルトガル語"],[/^ru/,"ロシア語"],[/^nl/,"オランダ語"],
+     [/^ar/,"アラビア語"],[/^hi/,"ヒンディー語"],[/^sv/,"スウェーデン語"]
+   ];
+   const found=labels.find(([re])=>re.test(code));
+   return found?found[1]:(lang||"言語不明");
+ }
+ function voiceGender(voice){
+   if(voice.gender==="female") return "女性";
+   if(voice.gender==="male") return "男性";
+   const n=(voice.name||"").toLowerCase();
+   if(/female|woman|girl|haruka|nanami|sayaka|kyoko|mizuki|otoya|samantha|amelie|audrey|julie|marie/.test(n)) return "女性";
+   if(/male|man|boy|ichiro|keita|takumi|hattori|daniel|thomas|paul|henri/.test(n)) return "男性";
+   return "性別不明";
+ }
  function loadVoices(){
    if(!("speechSynthesis" in window)) return;
    const previous=voiceSelect.value;
    const voices=speechSynthesis.getVoices();
    voiceSelect.replaceChildren();
    const automatic=document.createElement("option");
-   automatic.value="";automatic.textContent="声を選ぶ（自動）";
+   automatic.value="";
+   automatic.textContent="自動で選ぶ";
    voiceSelect.append(automatic);
+   const groups=new Map();
    voices.forEach((voice,index)=>{
+     const language=languageLabel(voice.lang);
+     const gender=/^ja/i.test(voice.lang)?voiceGender(voice):"";
+     const groupName=language+(gender?"・"+gender:"");
+     if(!groups.has(groupName)){
+       const group=document.createElement("optgroup");
+       group.label=groupName;
+       groups.set(groupName,group);
+       voiceSelect.append(group);
+     }
      const option=document.createElement("option");
      option.value=String(index);
-     option.textContent=voice.name+(voice.lang?"（"+voice.lang+"）":"");
-     voiceSelect.append(option);
+     const voiceName=(voice.name||"音声").replace(/Microsoft |Google /g,"");
+     option.textContent=language+(gender?"・"+gender:"")+"（"+voiceName+"）";
+     groups.get(groupName).append(option);
    });
-   if([...voiceSelect.options].some(o=>o.value===previous))voiceSelect.value=previous;
+   if([...voiceSelect.options].some(o=>o.value===previous)) voiceSelect.value=previous;
    else voiceSelect.value="";
  }
  if("speechSynthesis" in window){
