@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.1.4">
+<meta name="app-version" content="1.1.5">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -88,7 +88,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.1.4";
+ const APP_VERSION = "1.1.5";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -114,15 +114,18 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
        button.style.display = "inline-block";
        // 自動更新・自動再読み込みは行わない。更新はボタンを押したときだけ。
        button.onclick = () => {
+         // 押した直後にお知らせを消し、更新操作中であることを表示する。
+         $("updateNotice").style.display = "none";
+         button.style.display = "none";
+         status.textContent = "最新版を開いています…";
          let saved = "";
          try { saved = localStorage.getItem("koe-message-app-v3") || ""; } catch(e) {}
          const target = new URL(manifest.appUrl || APP_URL, APP_URL);
-         // キャッシュされた古いHTMLを避け、クリックした時だけ最新版へ移動する。
          target.searchParams.set("app_update", latest + "-" + Date.now());
          if (location.protocol === "file:" && saved) {
            target.hash = "restore=" + encodeURIComponent(saved);
          }
-         location.assign(target.href);
+         location.replace(target.href);
        };
      } else {
        status.textContent = "バージョン " + APP_VERSION;
