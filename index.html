@@ -8,13 +8,13 @@
 <meta name="app-version" content="1.3.5">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
+body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
 button{border:0;border-radius:12px;padding:12px 16px;font-size:16px;cursor:pointer}
 button:active{transform:scale(.97)}
-.top{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto 18px}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto 8px}
 h1{font-size:22px;margin:0}.plus{background:#dceafe;color:#174ea6;font-size:25px;width:48px;height:48px;padding:0}
 .main{max-width:1440px;margin:auto;padding:0 12px}
-.workspace-layout{display:grid;grid-template-columns:minmax(190px,240px) minmax(360px,1fr) minmax(250px,310px);gap:18px;align-items:start}
+.workspace-layout{display:grid;grid-template-columns:minmax(190px,240px) minmax(360px,1fr) minmax(250px,310px);gap:14px;align-items:start}
 .phrase-panel,.composer-panel,.sticker-panel{min-width:0}
 .phrase-panel .section-title,.sticker-panel .section-title{margin-top:0}
 .composer-panel{min-width:0}
@@ -25,10 +25,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .show{background:#2563eb;color:white}.speak{background:#d9f3e5;color:#17633b}.clear{background:#e5e7eb;color:#222}
 .message{background:white;border:2px solid #dce3ed;border-radius:16px;padding:22px;min-height:90px;font-size:25px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
 .tools-panel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tools-panel select,.tools-panel button{background:white;border:1px solid #d5deeb;border-radius:10px;padding:9px 11px;font-size:14px;color:#243044}.history-list{display:flex;flex-direction:column;gap:7px}.history-item{display:flex;gap:7px;align-items:center;background:white;border:1px solid #dce3ed;border-radius:10px;padding:7px}.history-item button:first-child{flex:1;text-align:left;background:transparent;overflow-wrap:anywhere}.history-item button:last-child{background:#f1f3f5;padding:7px 9px;font-size:12px}.typing-cursor::after{content:"▍";animation:blink .8s steps(2,start) infinite}@keyframes blink{to{visibility:hidden}}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
 .section-title h2{font-size:18px;margin:0}.help{color:#64748b;font-size:13px}
 .sound-toggle{background:#e8efff;color:#174ea6;font-size:13px;padding:8px 11px;border:1px solid #cbdaf5}.sound-toggle[aria-pressed="false"]{background:#eef0f3;color:#64748b}
-.closing-card{max-width:760px;margin:14px auto 16px;padding:12px 16px;border-radius:20px;background:linear-gradient(135deg,#e8f2ff,#f3eaff);text-align:center;border:1px solid #dce5f4}.closing-icons{font-size:18px;letter-spacing:5px;margin-bottom:4px}.closing-card h2{font-size:15px;margin:0 0 5px;color:#24446f}.closing-card p{margin:0;color:#526078;line-height:1.6;font-size:12px}
+.closing-card{max-width:760px;margin:6px auto 8px;padding:8px 14px;border-radius:20px;background:linear-gradient(135deg,#e8f2ff,#f3eaff);text-align:center;border:1px solid #dce5f4}.closing-icons{font-size:18px;letter-spacing:5px;margin-bottom:4px}.closing-card h2{font-size:15px;margin:0 0 5px;color:#24446f}.closing-card p{margin:0;color:#526078;line-height:1.6;font-size:12px}
 .phrases{display:flex;flex-direction:column;gap:8px}
 .phrase{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dce3ed;border-radius:12px;padding:6px}
 .phrase-text{flex:1;text-align:left;background:transparent;overflow-wrap:anywhere}
@@ -51,7 +51,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .full-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .size-controls{display:flex;gap:7px}.size-controls button{background:#e8efff;color:#174ea6;min-width:44px}
 .full-message{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;font-size:42px;line-height:1.5}
-#updateNotice{display:none;max-width:520px;margin:0 auto 18px;padding:18px;text-align:center;background:var(--notice-bg,#fff7d6);border:2px solid var(--notice-border,#f2c94c);border-radius:18px;box-shadow:0 6px 20px #24304418}
+#updateNotice{display:none;max-width:520px;margin:0 auto 8px;padding:14px;text-align:center;background:var(--notice-bg,#fff7d6);border:2px solid var(--notice-border,#f2c94c);border-radius:18px;box-shadow:0 6px 20px #24304418}
 #updateMessage{color:var(--notice-text,#493800)!important}
 .announcement-list{display:flex;flex-direction:column;gap:9px}
 .announcement-item{background:var(--announcement-bg,#fff);color:var(--announcement-text,#243044);border:1px solid var(--announcement-border,#dce3ed);border-radius:12px;padding:12px 14px}
@@ -78,7 +78,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 @keyframes pop{0%{transform:scale(.2) rotate(-18deg);opacity:0}35%{transform:scale(1.2) rotate(8deg);opacity:1}75%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(9);opacity:0}}
 @keyframes particle{0%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2);opacity:0}}
-@media(max-width:480px){body{padding:12px}.top h1{font-size:19px}.message{font-size:22px}.sticker-grid{gap:6px;padding:7px}.sticker{min-height:55px}.sticker .label{font-size:10px}}
+@media(max-width:480px){body{padding:8px}.top h1{font-size:19px}.message{font-size:22px}.sticker-grid{gap:6px;padding:7px}.sticker{min-height:55px}.sticker .label{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.effect-center,.effect-ring,.effect-particle{animation-duration:.01ms}}
 </style>
 </head>
@@ -86,7 +86,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.3.6</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.3.7</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -143,7 +143,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.3.6";
+ const APP_VERSION = "1.3.7";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -190,12 +190,12 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  }
   const input=$("messageInput"), output=$("messageOutput"), phraseList=$("phraseList");
  const fullScreen=$("fullScreen"), fullMessage=$("fullMessage"), effect=$("stickerEffect");
- const defaults=["はい","いいえ","ありがとう","お願いします","少し待ってください","文字で伝えたいです","今は話すことが難しいです"];
+ const defaults=["はい","いいえ","ありがとう","お願いします","少し待ってください","文字で伝えたいです","今は話すことが難しいです","おはようございます","こんにちは","またね","大丈夫です","わかりました","もう一度お願いします","手伝ってください","少し休憩したいです","今は返事が難しいです"];
  let stickers=[
    ["😊","うれしい"],["😂","楽しい"],["😍","大好き"],["🥰","うれしい・感謝"],
    ["😢","悲しい"],["😭","つらい"],["😟","不安"],["😡","怒っている"],
    ["😴","眠い"],["😖","困っている"],["😮","びっくり"],["👍","いいね"],
-   ["🙏","お願いします"],["❤️","ありがとう"],["🎉","やった！"],["🤔","考え中"]
+   ["🙏","お願いします"],["❤️","ありがとう"],["🎉","やった！"],["🤔","考え中"],["😄","にこにこ"],["😌","安心した"],["😳","はずかしい"],["🥺","お願い"],["🤗","ほっとした"],["😤","くやしい"],["😶","言葉が出ない"],["💪","がんばる"],["👋","またね"],["🌈","元気"]
  ];
  const storageKey="koe-message-app-v3";
  // 更新直後のお知らせ。URL経由の情報も使い、古い版からの更新でも表示する。
@@ -261,6 +261,17 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
     if(saved && Number.isFinite(saved.stickerSize)) stickerSize=Math.max(20,Math.min(52,saved.stickerSize));
     if(saved && Number.isFinite(saved.stickerColumns)) stickerColumns=Math.max(1,Math.min(6,saved.stickerColumns));
  } catch(e) {}
+ // 追加の初期フレーズ・スタンプは初回だけ補充し、ユーザーの編集や削除を次回以降は尊重する。
+ try{
+   const seedKey="koe-message-extra-presets-1.3.7";
+   if(!localStorage.getItem(seedKey)){
+     const extraPhrases=["おはようございます","こんにちは","またね","大丈夫です","わかりました","もう一度お願いします","手伝ってください","少し休憩したいです","今は返事が難しいです"];
+     extraPhrases.forEach(v=>{if(!phrases.includes(v))phrases.push(v);});
+     const extraStickers=[["😄","にこにこ"],["😌","安心した"],["😳","はずかしい"],["🥺","お願い"],["🤗","ほっとした"],["😤","くやしい"],["😶","言葉が出ない"],["💪","がんばる"],["👋","またね"],["🌈","元気"]];
+     extraStickers.forEach(v=>{if(!stickers.some(s=>s[0]===v[0]&&s[1]===v[1]))stickers.push(v);});
+     localStorage.setItem(seedKey,"1");
+   }
+ }catch(e){}
  // 前バージョンの保存データも引き継ぐ
  if(!localStorage.getItem(storageKey)){
    try{
