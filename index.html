@@ -333,9 +333,14 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    const v=input.value.trim();if(!v)return;
    if(!("speechSynthesis" in window)){alert("このブラウザでは読み上げに対応していません。");return;}
    speechSynthesis.cancel();
-   const u=new SpeechSynthesisUtterance(v);u.lang="ja-JP";
+   const u=new SpeechSynthesisUtterance(v);
    const voices=speechSynthesis.getVoices();
-   if(voiceSelect.value!=="" && voices[Number(voiceSelect.value)])u.voice=voices[Number(voiceSelect.value)];
+   if(voiceSelect.value!=="" && voices[Number(voiceSelect.value)]){
+     u.voice=voices[Number(voiceSelect.value)];
+     u.lang=u.voice.lang || "ja-JP";
+   } else {
+     u.lang="ja-JP";
+   }
    speechSynthesis.speak(u);
  });
  $("clearMessage").addEventListener("click",()=>{input.value="";output.textContent="ここにメッセージが表示されます";saveAll();});
