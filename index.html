@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.1.5">
+<meta name="app-version" content="1.1.6">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -88,7 +88,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.1.5";
+ const APP_VERSION = "1.1.6";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -103,10 +103,15 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      if (!response.ok) throw new Error("manifest");
      const manifest = await response.json();
      const latest = String(manifest.version || "");
-     const newer = latest && latest.split(".").map(Number).join(".") !== APP_VERSION &&
-       latest.split(".").map(Number).some((n,i) => n > (Number(APP_VERSION.split(".")[i]) || 0)) &&
-       latest.split(".").map(Number).findIndex((n,i) => n !== (Number(APP_VERSION.split(".")[i]) || 0)) >= 0 &&
-       (() => { const a=latest.split(".").map(Number), b=APP_VERSION.split(".").map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)>(b[i]||0))return true;if((a[i]||0)<(b[i]||0))return false;} return false; })();
+     const newer = (() => {
+       const a = latest.split(".").map(n => Number(n) || 0);
+       const b = APP_VERSION.split(".").map(n => Number(n) || 0);
+       for (let i = 0; i < Math.max(a.length, b.length); i++) {
+         if ((a[i] || 0) > (b[i] || 0)) return true;
+         if ((a[i] || 0) < (b[i] || 0)) return false;
+       }
+       return false;
+     })();
      if (newer) {
        status.textContent = "新しいバージョン " + latest + " があります";
        $("updateMessage").textContent = "新しいバージョン " + latest + " が公開されています";
