@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.4.2">
+<meta name="app-version" content="1.4.3">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -87,7 +87,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.4.2</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.4.3</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -144,7 +144,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.4.2";
+ const APP_VERSION = "1.4.3";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -262,11 +262,6 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
     if(saved && Number.isFinite(saved.stickerSize)) stickerSize=Math.max(20,Math.min(52,saved.stickerSize));
     if(saved && Number.isFinite(saved.stickerColumns)) stickerColumns=Math.max(1,Math.min(6,saved.stickerColumns));
  } catch(e) {}
- // 標準の言葉・スタンプを毎回補完する。既存の追加データは残し、同じ項目は重複させない。
- const standardPhrases=["はい","いいえ","ありがとう","お願いします","少し待ってください","文字で伝えたいです","今は話すことが難しいです","おはようございます","こんにちは","またね","大丈夫です","わかりました","もう一度お願いします","手伝ってください","少し休憩したいです","今は返事が難しいです"];
- standardPhrases.forEach(v=>{if(!phrases.includes(v))phrases.push(v);});
- const standardStickers=[["😊","うれしい"],["😂","楽しい"],["😍","大好き"],["🥰","うれしい・感謝"],["😢","悲しい"],["😭","つらい"],["😟","不安"],["😡","怒っている"],["😴","眠い"],["😖","困っている"],["😮","びっくり"],["👍","いいね"],["🙏","お願いします"],["❤️","ありがとう"],["🎉","やった！"],["🤔","考え中"],["😄","にこにこ"],["😌","安心した"],["😳","はずかしい"],["🥺","お願い"],["🤗","ほっとした"],["😤","くやしい"],["😶","言葉が出ない"],["💪","がんばる"],["👋","またね"],["🌈","元気"]];
- standardStickers.forEach(v=>{if(!stickers.some(s=>s[0]===v[0]))stickers.push(v);});
  // 追加の初期フレーズ・スタンプは初回だけ補充し、ユーザーの編集や削除を次回以降は尊重する。
  try{
    const seedKey="koe-message-extra-presets-1.3.7";
@@ -289,6 +284,14 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      if(old){if(Array.isArray(old.phrases))phrases=old.phrases;if(typeof old.input==="string")input.value=old.input;if(typeof old.output==="string")output.textContent=old.output;}
    }catch(e){}
  }
+ // 標準の言葉・スタンプを毎回補完する。既存の追加データは残し、同じ項目は重複させない。
+ const standardPhrases=["はい","いいえ","ありがとう","お願いします","少し待ってください","文字で伝えたいです","今は話すことが難しいです","おはようございます","こんにちは","またね","大丈夫です","わかりました","もう一度お願いします","手伝ってください","少し休憩したいです","今は返事が難しいです"];
+ standardPhrases.forEach(v=>{if(!phrases.includes(v))phrases.push(v);});
+ const standardStickers=[["😊","うれしい"],["😂","楽しい"],["😍","大好き"],["🥰","うれしい・感謝"],["😢","悲しい"],["😭","つらい"],["😟","不安"],["😡","怒っている"],["😴","眠い"],["😖","困っている"],["😮","びっくり"],["👍","いいね"],["🙏","お願いします"],["❤️","ありがとう"],["🎉","やった！"],["🤔","考え中"],["😄","にこにこ"],["😌","安心した"],["😳","はずかしい"],["🥺","お願い"],["🤗","ほっとした"],["😤","くやしい"],["😶","言葉が出ない"],["💪","がんばる"],["👋","またね"],["🌈","元気"]];
+ standardStickers.forEach(v=>{if(!stickers.some(s=>s[0]===v[0]))stickers.push(v);});
+
+ // 起動時点の標準セットを保存し、追加操作を待たずに次回も表示できるようにする。
+ saveAll();
  function saveAll(){
    try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent,history:historyItems,announcements:announcementHistory,theme:currentTheme,effectStyle,typingEnabled,stickers,stickerSize,stickerColumns}));}catch(e){}
  }
@@ -555,7 +558,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.4.2";
+  const current = "1.4.3";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
