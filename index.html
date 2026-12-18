@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.1.9">
+<meta name="app-version" content="1.2.0">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -44,7 +44,9 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 #releaseClose{width:100%;background:#2563eb;color:white;font-weight:700}
 #stickerEffect{position:fixed;inset:0;z-index:30;pointer-events:none;display:none;align-items:center;justify-content:center}
 #stickerEffect.show-effect{display:flex}
+.effect-content{display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1}
 .effect-center{font-size:clamp(90px,22vw,170px);animation:pop .65s ease-out both;filter:drop-shadow(0 8px 12px #0002)}
+.effect-caption{font-size:clamp(22px,5vw,34px);font-weight:800;color:#243044;background:white;border:2px solid #dce3ed;border-radius:999px;padding:8px 22px;box-shadow:0 6px 20px #24304422;animation:pop .65s ease-out both}
 .effect-ring{position:absolute;width:40px;height:40px;border:5px solid #8bb8ff;border-radius:50%;animation:ring .65s ease-out both}
 .effect-particle{position:absolute;font-size:30px;animation:particle .7s ease-out both}
 @keyframes pop{0%{transform:scale(.2) rotate(-18deg);opacity:0}35%{transform:scale(1.2) rotate(8deg);opacity:1}75%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(.9);opacity:0}}
@@ -102,7 +104,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.1.9";
+ const APP_VERSION = "1.2.0";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -237,11 +239,14 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      row.append(choose,del);phraseList.append(row);
    });
  }
- function playEffect(emoji){
+ function playEffect(emoji,label){
    effect.replaceChildren();
+   const content=document.createElement("div");content.className="effect-content";
    const center=document.createElement("div");center.className="effect-center";center.textContent=emoji;
+   const caption=document.createElement("div");caption.className="effect-caption";caption.textContent=label;
+   content.append(center,caption);
    const ring=document.createElement("div");ring.className="effect-ring";
-   effect.append(ring,center);
+   effect.append(ring,content);
    const particles=["✨","⭐","💫","💕","🌟","✦"];
    for(let i=0;i<8;i++){
      const p=document.createElement("span");p.className="effect-particle";
@@ -265,7 +270,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      const t=document.createElement("span");t.className="label";t.textContent=label;
      b.append(e,t);
      b.addEventListener("click",()=>{
-       playEffect(emoji);
+       playEffect(emoji,label);
      });
      grid.append(b);
    });
