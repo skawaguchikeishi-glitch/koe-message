@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.2.6">
+<meta name="app-version" content="1.2.7">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -35,7 +35,13 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .full-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .size-controls{display:flex;gap:7px}.size-controls button{background:#e8efff;color:#174ea6;min-width:44px}
 .full-message{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;font-size:42px;line-height:1.5}
-#updateNotice{display:none;max-width:520px;margin:0 auto 18px;padding:18px;text-align:center;background:#fff7d6;border:2px solid #f2c94c;border-radius:18px;box-shadow:0 6px 20px #24304418}
+#updateNotice{display:none;max-width:520px;margin:0 auto 18px;padding:18px;text-align:center;background:var(--notice-bg,#fff7d6);border:2px solid var(--notice-border,#f2c94c);border-radius:18px;box-shadow:0 6px 20px #24304418}
+#updateMessage{color:var(--notice-text,#493800)!important}
+.announcement-list{display:flex;flex-direction:column;gap:9px}
+.announcement-item{background:var(--announcement-bg,#fff);color:var(--announcement-text,#243044);border:1px solid var(--announcement-border,#dce3ed);border-radius:12px;padding:12px 14px}
+.announcement-item h3{font-size:15px;margin:0 0 5px;color:inherit}
+.announcement-item p{font-size:13px;line-height:1.7;margin:0;color:inherit;opacity:.94}
+.announcement-item time{display:block;font-size:11px;margin-top:7px;color:inherit;opacity:.72}
 #updateNotice p{margin:0 0 12px;font-weight:700;font-size:17px;color:#624b00}
 #updateApp{background:#2563eb;color:white;font-size:19px;font-weight:700;padding:15px 30px;min-width:220px;box-shadow:0 4px 0 #1746a0}
 #updateApp:focus{outline:3px solid #f2c94c;outline-offset:3px}
@@ -85,6 +91,8 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
     <select id="effectSelect" aria-label="スタンプエフェクト"><option value="sparkle">エフェクト：キラキラ</option><option value="heart">ハート</option><option value="flower">花</option><option value="star">星</option></select>
     <button id="typingToggle" type="button" aria-pressed="false">⌨️ 文字演出 OFF</button>
   </div>
+  <div class="section-title"><h2>お知らせ履歴</h2><span class="help">アップデートのお知らせ</span></div>
+  <div class="announcement-list" id="announcementList"><span class="help">まだお知らせはありません</span></div>
   <div class="section-title"><h2>メッセージ履歴</h2><span class="help">表示した言葉を保存</span></div>
   <div class="history-list" id="historyList"><span class="help">まだ履歴はありません</span></div>
   <button class="show" id="fullScreenButton" style="width:100%">全画面で相手に見せる</button>
@@ -119,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.2.6";
+ const APP_VERSION = "1.2.7";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -191,6 +199,11 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    if (queryNotes) release = {version: APP_VERSION, notes: JSON.parse(decodeURIComponent(queryNotes))};
    if (!release) release = JSON.parse(localStorage.getItem("koe-message-pending-release") || "null");
    if (release && release.version === APP_VERSION) {
+     if(!announcementHistory.some(item=>item.version===release.version)){
+       announcementHistory.unshift({version:release.version,notes:Array.isArray(release.notes)?release.notes:[],date:new Date().toLocaleDateString("ja-JP")});
+       announcementHistory=announcementHistory.slice(0,30);
+       saveAll();
+     }
      $("releaseVersion").textContent = "バージョン " + release.version + " の変更内容";
      const list = $("releaseList");
      (Array.isArray(release.notes) ? release.notes : []).forEach(note => {
@@ -222,13 +235,14 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      history.replaceState(null, "", location.pathname + location.search);
    }
  } catch(e) {}
- let fontSize=42, phrases=defaults.slice(), historyItems=[], currentTheme="default", effectStyle="sparkle", typingEnabled=false;
+ let fontSize=42, phrases=defaults.slice(), historyItems=[], announcementHistory=[], currentTheme="default", effectStyle="sparkle", typingEnabled=false;
  try {
    const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
    if(saved && Array.isArray(saved.phrases)) phrases=saved.phrases.filter(x=>typeof x==="string");
    if(saved && typeof saved.input==="string") input.value=saved.input;
    if(saved && typeof saved.output==="string") output.textContent=saved.output;
    if(saved && Array.isArray(saved.history)) historyItems=saved.history.filter(x=>typeof x==="string").slice(0,12);
+   if(saved && Array.isArray(saved.announcements)) announcementHistory=saved.announcements.filter(x=>x && typeof x.version==="string").slice(0,30);
    if(saved && typeof saved.theme==="string") currentTheme=saved.theme;
    if(saved && typeof saved.effectStyle==="string") effectStyle=saved.effectStyle;
    if(saved && typeof saved.typingEnabled==="boolean") typingEnabled=saved.typingEnabled;
@@ -241,7 +255,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    }catch(e){}
  }
  function saveAll(){
-   try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent,history:historyItems,theme:currentTheme,effectStyle,typingEnabled}));}catch(e){}
+   try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent,history:historyItems,announcements:announcementHistory,theme:currentTheme,effectStyle,typingEnabled}));}catch(e){}
  }
  function display(){
    const v=input.value.trim();if(!v)return false;
@@ -260,7 +274,27 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  }
  function applyTheme(){
    const themes={default:["#f3f6fb","#243044","#ffffff"],sky:["#eaf5ff","#23415f","#ffffff"],ocean:["#e5f7f7","#164b50","#f7ffff"],night:["#202943","#f1f5ff","#34415f"],sakura:["#fff0f5","#603b50","#fffafd"]};
-   const t=themes[currentTheme]||themes.default;document.body.style.background=t[0];document.body.style.color=t[1];output.style.background=t[2];output.style.color=t[1];$("themeSelect").value=currentTheme;
+   const t=themes[currentTheme]||themes.default;
+   document.body.style.background=t[0];document.body.style.color=t[1];output.style.background=t[2];output.style.color=t[1];
+   const night=currentTheme==="night";
+   document.documentElement.style.setProperty("--notice-bg",night?"#34415f":"#fff7d6");
+   document.documentElement.style.setProperty("--notice-border",night?"#8da9dc":"#f2c94c");
+   document.documentElement.style.setProperty("--notice-text",night?"#ffffff":"#493800");
+   document.documentElement.style.setProperty("--announcement-bg",night?"#34415f":t[2]);
+   document.documentElement.style.setProperty("--announcement-text",night?"#ffffff":t[1]);
+   document.documentElement.style.setProperty("--announcement-border",night?"#657da9":"#dce3ed");
+   $("themeSelect").value=currentTheme;
+ }
+ function renderAnnouncements(){
+   const list=$("announcementList");if(!list)return;list.replaceChildren();
+   if(!announcementHistory.length){const empty=document.createElement("span");empty.className="help";empty.textContent="まだお知らせはありません";list.append(empty);return;}
+   announcementHistory.forEach(item=>{
+     const card=document.createElement("article");card.className="announcement-item";
+     const title=document.createElement("h3");title.textContent="バージョン "+item.version+" のお知らせ";
+     const body=document.createElement("p");body.textContent=(Array.isArray(item.notes)?item.notes:[]).join(" ／ ")||"アプリを更新しました。";
+     const date=document.createElement("time");date.textContent=item.date||"";
+     card.append(title,body,date);list.append(card);
+   });
  }
  $("themeSelect").addEventListener("change",()=>{currentTheme=$("themeSelect").value;applyTheme();saveAll();});
  $("effectSelect").addEventListener("change",()=>{effectStyle=$("effectSelect").value;saveAll();});
@@ -433,7 +467,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  $("backButton").addEventListener("click",()=>fullScreen.style.display="none");
  $("smallerText").addEventListener("click",()=>{fontSize=Math.max(16,fontSize-4);fullMessage.style.fontSize=fontSize+"px";});
  $("largerText").addEventListener("click",()=>{fontSize=Math.min(100,fontSize+4);fullMessage.style.fontSize=fontSize+"px";});
- renderPhrases();renderStickers();renderHistory();applyTheme();
+ renderPhrases();renderStickers();renderHistory();renderAnnouncements();applyTheme();
  $("effectSelect").value=effectStyle;
  $("typingToggle").textContent=typingEnabled?"⌨️ 文字演出 ON":"⌨️ 文字演出 OFF";
  $("typingToggle").setAttribute("aria-pressed",String(typingEnabled));
