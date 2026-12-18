@@ -1,8 +1,9 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "気持ちスタンプのエフェクトを約3秒表示するように変更",
-    "感情の名前が最後まで見えるように改善"
+    "気持ちスタンプを押すと、やさしいチャイム音が鳴るように変更",
+    "効果音のON・OFFを切り替えられるように追加",
+    "画面の最後にメッセージと飾りを追加"
   ]
 }
