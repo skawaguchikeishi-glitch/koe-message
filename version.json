@@ -1,7 +1,7 @@
 {
-  "version": "1.2.8",
+  "version": "1.2.9",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "夜空テーマでもお知らせ欄は明るい背景と濃い文字に変更し、読みやすさを改善"
+    "夜空テーマで更新後に表示される「アップデート完了！」画面を、明るい背景と濃い文字に変更"
   ]
 }
