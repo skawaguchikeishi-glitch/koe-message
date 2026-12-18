@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.3.1">
+<meta name="app-version" content="1.3.2">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -42,7 +42,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .sticker-settings input[type=range]{width:105px}
 .sticker-add{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .sticker-add input{min-width:0;flex:1;padding:10px;border:1px solid #d5deeb;border-radius:10px;font-size:15px}
-.fullscreen{position:fixed;inset:0;z-index:10;background:white;display:none;flex-direction:column;padding:16px}
+.fullscreen{position:fixed;inset:0;z-index:10;background:var(--fullscreen-bg,#ffffff);color:var(--fullscreen-text,#243044);display:none;flex-direction:column;padding:16px}
+.fullscreen .clear{background:var(--fullscreen-button-bg,#e5e7eb);color:var(--fullscreen-button-text,#222)}
+.fullscreen .size-controls button{background:var(--fullscreen-button-bg,#e8efff);color:var(--fullscreen-button-text,#174ea6)}
+.full-message{color:inherit}
 .full-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .size-controls{display:flex;gap:7px}.size-controls button{background:#e8efff;color:#174ea6;min-width:44px}
 .full-message{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;font-size:42px;line-height:1.5}
@@ -110,25 +113,24 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <button class="show" id="fullScreenButton" style="width:100%">全画面で相手に見せる</button>
 
   <div class="bottom-layout">
-  <section class="phrase-panel">
-  </section>
+    <section class="phrase-panel">
+      <div class="section-title"><h2>よく使う言葉</h2><span class="help">＋で入力中の言葉を追加</span></div>
+      <div class="phrases" id="phraseList"></div>
+    </section>
+    <section class="sticker-panel">
+      <div class="section-title"><h2>気持ちスタンプ</h2><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 効果音 ON</button></div>
+      <div class="sticker-settings">
+        <label>スタンプの大きさ <input id="stickerSize" type="range" min="20" max="52" step="2" value="30"><span id="stickerSizeValue">30px</span></label>
+        <label>1列の個数 <input id="stickerColumns" type="range" min="1" max="6" step="1" value="4"><span id="stickerColumnsValue">4個</span></label>
+      </div>
+      <div class="sticker-add">
+        <input id="newStickerEmoji" aria-label="スタンプの絵文字" placeholder="絵文字（例：🌈）" maxlength="8">
+        <input id="newStickerLabel" aria-label="スタンプの文字" placeholder="表示する文字">
+        <button class="show" id="addSticker" type="button">＋スタンプ追加</button>
+      </div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+    </section>
   </div>
-  </section>
-  <section class="sticker-panel">
-  <div class="section-title"><h2>気持ちスタンプ</h2><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 効果音 ON</button></div>
-  <div class="sticker-settings">
-    <label>スタンプの大きさ <input id="stickerSize" type="range" min="20" max="52" step="2" value="30"><span id="stickerSizeValue">30px</span></label>
-    <label>1列の個数 <input id="stickerColumns" type="range" min="1" max="6" step="1" value="4"><span id="stickerColumnsValue">4個</span></label>
-  </div>
-  <div class="sticker-add">
-    <input id="newStickerEmoji" aria-label="スタンプの絵文字" placeholder="絵文字（例：🌈）" maxlength="8">
-    <input id="newStickerLabel" aria-label="スタンプの文字" placeholder="表示する文字">
-    <button class="show" id="addSticker" type="button">＋スタンプ追加</button>
-  </div>
-  <div class="sticker-grid" id="stickerGrid"></div>
-
-  <div class="section-title"><h2>よく使う言葉</h2><span class="help">＋で入力中の言葉を追加</span></div>
-  <div class="phrases" id="phraseList"></div>
   <p style="font-size:12px;color:#64748b;margin-top:18px">入力内容・定型文はこのブラウザに自動保存されます。</p>
 </main>
 <footer class="closing-card">
@@ -154,7 +156,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.3.1";
+ const APP_VERSION = "1.3.2";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -311,6 +313,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    const t=themes[currentTheme]||themes.default;
    document.body.style.background=t[0];document.body.style.color=t[1];output.style.background=t[2];output.style.color=t[1];
    const night=currentTheme==="night";
+   fullScreen.style.background=night?"#202943":"#ffffff";
+   fullScreen.style.color=night?"#f1f5ff":"#243044";
+   fullScreen.style.setProperty("--fullscreen-button-bg",night?"#465575":"#e8efff");
+   fullScreen.style.setProperty("--fullscreen-button-text",night?"#ffffff":"#174ea6");
    document.documentElement.style.setProperty("--notice-bg","#fff7d6");
    document.documentElement.style.setProperty("--notice-border","#f2c94c");
    document.documentElement.style.setProperty("--notice-text","#493800");
