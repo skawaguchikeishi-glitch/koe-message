@@ -19,7 +19,8 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .show{background:#2563eb;color:white}.speak{background:#d9f3e5;color:#17633b}.clear{background:#e5e7eb;color:#222}
 .message{background:white;border:2px solid #dce3ed;border-radius:16px;padding:22px;min-height:90px;font-size:25px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
 .section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
-.section-title h2{font-size:18px;margin:0}.help{color:#64748b;font-size:13px}\n.sound-toggle{background:#e8efff;color:#174ea6;font-size:13px;padding:8px 11px;border:1px solid #cbdaf5}.sound-toggle[aria-pressed="false"]{background:#eef0f3;color:#64748b}\n.closing-card{max-width:760px;margin:30px auto 8px;padding:22px 18px;border-radius:20px;background:linear-gradient(135deg,#e8f2ff,#f3eaff);text-align:center;border:1px solid #dce5f4}.closing-icons{font-size:25px;letter-spacing:8px;margin-bottom:8px}.closing-card h2{font-size:18px;margin:0 0 8px;color:#24446f}.closing-card p{margin:0;color:#526078;line-height:1.8;font-size:14px}
+.section-title h2{font-size:18px;margin:0}.help{color:#64748b;font-size:13px}
+.sound-toggle{background:#e8efff;color:#174ea6;font-size:13px;padding:8px 11px;border:1px solid #cbdaf5}.sound-toggle[aria-pressed="false"]{background:#eef0f3;color:#64748b}\n.closing-card{max-width:760px;margin:30px auto 8px;padding:22px 18px;border-radius:20px;background:linear-gradient(135deg,#e8f2ff,#f3eaff);text-align:center;border:1px solid #dce5f4}.closing-icons{font-size:25px;letter-spacing:8px;margin-bottom:8px}.closing-card h2{font-size:18px;margin:0 0 8px;color:#24446f}.closing-card p{margin:0;color:#526078;line-height:1.8;font-size:14px}
 .phrases{display:flex;flex-direction:column;gap:8px}
 .phrase{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dce3ed;border-radius:12px;padding:6px}
 .phrase-text{flex:1;text-align:left;background:transparent;overflow-wrap:anywhere}
@@ -86,6 +87,11 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <div class="phrases" id="phraseList"></div>
   <p style="font-size:12px;color:#64748b;margin-top:18px">入力内容・定型文はこのブラウザに自動保存されます。</p>
 </main>
+<footer class="closing-card">
+  <div class="closing-icons">💬 ✨ 💙</div>
+  <h2>伝えたい気持ちを、あなたのペースで。</h2>
+  <p>声に出さなくても大丈夫。文字やスタンプを使って、<br>少しずつ気持ちを伝えていこう。</p>
+</footer>
 <section class="fullscreen" id="fullScreen">
   <div class="full-top">
     <button class="clear" id="backButton">← 戻る</button>
@@ -268,6 +274,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    $("soundToggle").setAttribute("aria-pressed",String(soundEnabled));
  });
  function playEffect(emoji,label){
+   playSound();
    effect.replaceChildren();
    const content=document.createElement("div");content.className="effect-content";
    const center=document.createElement("div");center.className="effect-center";center.textContent=emoji;
