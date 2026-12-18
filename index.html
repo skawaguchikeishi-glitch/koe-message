@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.2.1">
+<meta name="app-version" content="1.2.2">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -19,7 +19,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .show{background:#2563eb;color:white}.speak{background:#d9f3e5;color:#17633b}.clear{background:#e5e7eb;color:#222}
 .message{background:white;border:2px solid #dce3ed;border-radius:16px;padding:22px;min-height:90px;font-size:25px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
 .section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
-.section-title h2{font-size:18px;margin:0}.help{color:#64748b;font-size:13px}
+.section-title h2{font-size:18px;margin:0}.help{color:#64748b;font-size:13px}\n.sound-toggle{background:#e8efff;color:#174ea6;font-size:13px;padding:8px 11px;border:1px solid #cbdaf5}.sound-toggle[aria-pressed="false"]{background:#eef0f3;color:#64748b}\n.closing-card{max-width:760px;margin:30px auto 8px;padding:22px 18px;border-radius:20px;background:linear-gradient(135deg,#e8f2ff,#f3eaff);text-align:center;border:1px solid #dce5f4}.closing-icons{font-size:25px;letter-spacing:8px;margin-bottom:8px}.closing-card h2{font-size:18px;margin:0 0 8px;color:#24446f}.closing-card p{margin:0;color:#526078;line-height:1.8;font-size:14px}
 .phrases{display:flex;flex-direction:column;gap:8px}
 .phrase{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dce3ed;border-radius:12px;padding:6px}
 .phrase-text{flex:1;text-align:left;background:transparent;overflow-wrap:anywhere}
@@ -79,7 +79,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <div class="message" id="messageOutput">ここにメッセージが表示されます</div>
   <button class="show" id="fullScreenButton" style="width:100%">全画面で相手に見せる</button>
 
-  <div class="section-title"><h2>気持ちスタンプ</h2><span class="help">押すと気持ちを追加できるよ</span></div>
+  <div class="section-title"><h2>気持ちスタンプ</h2><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 効果音 ON</button></div>
   <div class="sticker-grid" id="stickerGrid"></div>
 
   <div class="section-title"><h2>よく使う言葉</h2><span class="help">＋で入力中の言葉を追加</span></div>
@@ -104,7 +104,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.2.1";
+ const APP_VERSION = "1.2.2";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -239,6 +239,34 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      row.append(choose,del);phraseList.append(row);
    });
  }
+ let soundEnabled=true;
+ let audioContext=null;
+ function playSound(){
+   if(!soundEnabled) return;
+   try{
+     const AudioCtx=window.AudioContext||window.webkitAudioContext;
+     if(!AudioCtx) return;
+     audioContext=audioContext||new AudioCtx();
+     if(audioContext.state==="suspended") audioContext.resume();
+     const now=audioContext.currentTime;
+     [660,880].forEach((frequency,index)=>{
+       const oscillator=audioContext.createOscillator();
+       const gain=audioContext.createGain();
+       oscillator.type="sine";
+       oscillator.frequency.setValueAtTime(frequency,now+index*0.09);
+       gain.gain.setValueAtTime(0.0001,now+index*0.09);
+       gain.gain.exponentialRampToValueAtTime(0.12,now+index*0.09+0.015);
+       gain.gain.exponentialRampToValueAtTime(0.0001,now+index*0.09+0.22);
+       oscillator.connect(gain);gain.connect(audioContext.destination);
+       oscillator.start(now+index*0.09);oscillator.stop(now+index*0.09+0.24);
+     });
+   }catch(e){}
+ }
+ $("soundToggle").addEventListener("click",()=>{
+   soundEnabled=!soundEnabled;
+   $("soundToggle").textContent=soundEnabled?"🔊 効果音 ON":"🔇 効果音 OFF";
+   $("soundToggle").setAttribute("aria-pressed",String(soundEnabled));
+ });
  function playEffect(emoji,label){
    effect.replaceChildren();
    const content=document.createElement("div");content.className="effect-content";
