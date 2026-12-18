@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.3.4">
+<meta name="app-version" content="1.3.5">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -86,7 +86,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.3.4</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.3.5</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -143,7 +143,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.3.4";
+ const APP_VERSION = "1.3.5";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -570,11 +570,6 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   </div>
   <p style="font-size:12px;color:#64748b;margin-top:18px">入力内容・定型文はこのブラウザに自動保存されます。</p>
 </main>
-<footer class="closing-card">
-  <div class="closing-icons">💬 ✨ 💙</div>
-  <h2>伝えたい気持ちを、あなたのペースで。</h2>
-  <p>声に出さなくても大丈夫。文字やスタンプを使って、<br>少しずつ気持ちを伝えていこう。</p>
-</footer>
 <section class="fullscreen" id="fullScreen">
   <div class="full-top">
     <button class="clear" id="backButton">← 戻る</button>
@@ -986,7 +981,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  $("typingToggle").textContent=typingEnabled?"⌨️ 文字演出 ON":"⌨️ 文字演出 OFF";
  $("typingToggle").setAttribute("aria-pressed",String(typingEnabled));
  checkForUpdate();
- setInterval(checkForUpdate, 2 * 1000);
+ setInterval(checkForUpdate, 10 * 1000);
 })();
 </script>
 </body>
