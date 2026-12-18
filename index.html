@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.2.3">
+<meta name="app-version" content="1.2.4">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -62,7 +62,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.1.9</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.2.4</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -111,7 +111,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.2.3";
+ const APP_VERSION = "1.2.4";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -289,7 +289,8 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      p.textContent=particles[i%particles.length];
      const angle=(Math.PI*2*i)/8, distance=105;
      p.style.setProperty("--x",Math.cos(angle)*distance+"px");
-     p.style.setProperty("--y",Math.sin(angle)*distance+"px");\n     p.style.animationDelay=(i*0.16)+"s";
+     p.style.setProperty("--y",Math.sin(angle)*distance+"px");
+     p.style.animationDelay=(i*0.16)+"s";
      effect.append(p);
    }
    effect.classList.remove("show-effect");
