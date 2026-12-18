@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.2.7">
+<meta name="app-version" content="1.2.8">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.2.7";
+ const APP_VERSION = "1.2.8";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -281,12 +281,12 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    const t=themes[currentTheme]||themes.default;
    document.body.style.background=t[0];document.body.style.color=t[1];output.style.background=t[2];output.style.color=t[1];
    const night=currentTheme==="night";
-   document.documentElement.style.setProperty("--notice-bg",night?"#34415f":"#fff7d6");
-   document.documentElement.style.setProperty("--notice-border",night?"#8da9dc":"#f2c94c");
-   document.documentElement.style.setProperty("--notice-text",night?"#ffffff":"#493800");
-   document.documentElement.style.setProperty("--announcement-bg",night?"#34415f":t[2]);
-   document.documentElement.style.setProperty("--announcement-text",night?"#ffffff":t[1]);
-   document.documentElement.style.setProperty("--announcement-border",night?"#657da9":"#dce3ed");
+   document.documentElement.style.setProperty("--notice-bg","#fff7d6");
+   document.documentElement.style.setProperty("--notice-border","#f2c94c");
+   document.documentElement.style.setProperty("--notice-text","#493800");
+   document.documentElement.style.setProperty("--announcement-bg",night?"#f8fafc":t[2]);
+   document.documentElement.style.setProperty("--announcement-text",night?"#243044":t[1]);
+   document.documentElement.style.setProperty("--announcement-border",night?"#cbd5e1":"#dce3ed");
    $("themeSelect").value=currentTheme;
  }
  function renderAnnouncements(){
