@@ -1,8 +1,8 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "気持ちスタンプのエフェクトに感情の名前を表示",
-    "絵文字だけでなく文字でも気持ちが伝わるように改善"
+    "気持ちスタンプのエフェクトを約3秒表示するように変更",
+    "感情の名前が最後まで見えるように改善"
   ]
 }
