@@ -539,13 +539,20 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    speechSynthesis.speak(u);
  });
  $("clearMessage").addEventListener("click",()=>{input.value="";output.textContent="ここにメッセージが表示されます";saveAll();});
- $("fullScreenButton").addEventListener("click",()=>{
-   if(!display()){alert("先にメッセージを入力してね。");return;}
-   fullMessage.textContent=input.value.trim();fontSize=42;fullMessage.style.fontSize=fontSize+"px";fullScreen.style.display="flex";
- });
- $("backButton").addEventListener("click",()=>fullScreen.style.display="none");
- $("smallerText").addEventListener("click",()=>{fontSize=Math.max(16,fontSize-4);fullMessage.style.fontSize=fontSize+"px";});
- $("largerText").addEventListener("click",()=>{fontSize=Math.min(100,fontSize+4);fullMessage.style.fontSize=fontSize+"px";});
+ // 全画面用の要素がHTMLに存在するときだけ操作を登録する。
+ // 要素が欠けていても、定型文・スタンプなど通常画面の初期化を止めない。
+ if(fullScreen && fullMessage && $("backButton")){
+   $("fullScreenButton").addEventListener("click",()=>{
+     if(!display()){alert("先にメッセージを入力してね。");return;}
+     fullMessage.textContent=input.value.trim();fontSize=42;fullMessage.style.fontSize=fontSize+"px";fullScreen.style.display="flex";
+   });
+   $("backButton").addEventListener("click",()=>fullScreen.style.display="none");
+   if($("smallerText")) $("smallerText").addEventListener("click",()=>{fontSize=Math.max(16,fontSize-4);fullMessage.style.fontSize=fontSize+"px";});
+   if($("largerText")) $("largerText").addEventListener("click",()=>{fontSize=Math.min(100,fontSize+4);fullMessage.style.fontSize=fontSize+"px";});
+ }else{
+   $("fullScreenButton").disabled=true;
+   $("fullScreenButton").title="全画面表示は現在利用できません";
+ }
  renderPhrases();renderStickers();renderHistory();renderAnnouncements();applyTheme();
 // 初回描画がブラウザ側の復元処理などと競合した場合に備え、画面表示後にも一覧を再描画する。
 requestAnimationFrame(()=>{renderPhrases();renderStickers();});
