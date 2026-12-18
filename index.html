@@ -32,6 +32,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .full-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .size-controls{display:flex;gap:7px}.size-controls button{background:#e8efff;color:#174ea6;min-width:44px}
 .full-message{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;font-size:42px;line-height:1.5}
+#updateNotice{display:none;max-width:520px;margin:0 auto 18px;padding:18px;text-align:center;background:#fff7d6;border:2px solid #f2c94c;border-radius:18px;box-shadow:0 6px 20px #24304418}
+#updateNotice p{margin:0 0 12px;font-weight:700;font-size:17px;color:#624b00}
+#updateApp{background:#2563eb;color:white;font-size:19px;font-weight:700;padding:15px 30px;min-width:220px;box-shadow:0 4px 0 #1746a0}
+#updateApp:focus{outline:3px solid #f2c94c;outline-offset:3px}
 #stickerEffect{position:fixed;inset:0;z-index:30;pointer-events:none;display:none;align-items:center;justify-content:center}
 #stickerEffect.show-effect{display:flex}
 .effect-center{font-size:clamp(90px,22vw,170px);animation:pop .65s ease-out both;filter:drop-shadow(0 8px 12px #0002)}
@@ -48,13 +52,14 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.1.2</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.1.3</span>
   </div>
-  <div style="display:flex;gap:7px;align-items:center">
-    <button id="updateApp" class="show" style="display:none;font-size:13px;padding:9px 11px">アプリを更新</button>
-    <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
-  </div>
+  <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
+<div id="updateNotice" role="status" aria-live="polite">
+  <p id="updateMessage">新しいバージョンがあります</p>
+  <button id="updateApp">アプリを更新</button>
+</div>
 <main class="main">
   <textarea id="messageInput" placeholder="ここに伝えたい言葉を書いてね"></textarea>
   <div class="buttons">
@@ -83,7 +88,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.1.2";
+ const APP_VERSION = "1.1.3";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -98,18 +103,26 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      if (!response.ok) throw new Error("manifest");
      const manifest = await response.json();
      const latest = String(manifest.version || "");
-     if (latest && latest !== APP_VERSION) {
+     const newer = latest && latest.split(".").map(Number).join(".") !== APP_VERSION &&
+       latest.split(".").map(Number).some((n,i) => n > (Number(APP_VERSION.split(".")[i]) || 0)) &&
+       latest.split(".").map(Number).findIndex((n,i) => n !== (Number(APP_VERSION.split(".")[i]) || 0)) >= 0 &&
+       (() => { const a=latest.split(".").map(Number), b=APP_VERSION.split(".").map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)>(b[i]||0))return true;if((a[i]||0)<(b[i]||0))return false;} return false; })();
+     if (newer) {
        status.textContent = "新しいバージョン " + latest + " があります";
+       $("updateMessage").textContent = "新しいバージョン " + latest + " が公開されています";
+       $("updateNotice").style.display = "block";
        button.style.display = "inline-block";
+       // 自動更新・自動再読み込みは行わない。更新はボタンを押したときだけ。
        button.onclick = () => {
          let saved = "";
          try { saved = localStorage.getItem("koe-message-app-v3") || ""; } catch(e) {}
-         const target = new URL(manifest.appUrl || APP_URL, location.href);
+         const target = new URL(manifest.appUrl || APP_URL, APP_URL);
          if (saved) target.hash = "restore=" + encodeURIComponent(saved);
-         location.href = target.href;
+         location.assign(target.href);
        };
      } else {
        status.textContent = "バージョン " + APP_VERSION;
+       $("updateNotice").style.display = "none";
        button.style.display = "none";
      }
    } catch (e) {
