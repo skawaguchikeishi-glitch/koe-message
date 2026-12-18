@@ -144,7 +144,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.4.3";
+ const APP_VERSION = "1.4.4";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -547,6 +547,9 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  $("smallerText").addEventListener("click",()=>{fontSize=Math.max(16,fontSize-4);fullMessage.style.fontSize=fontSize+"px";});
  $("largerText").addEventListener("click",()=>{fontSize=Math.min(100,fontSize+4);fullMessage.style.fontSize=fontSize+"px";});
  renderPhrases();renderStickers();renderHistory();renderAnnouncements();applyTheme();
+// 初回描画がブラウザ側の復元処理などと競合した場合に備え、画面表示後にも一覧を再描画する。
+requestAnimationFrame(()=>{renderPhrases();renderStickers();});
+setTimeout(()=>{renderPhrases();renderStickers();},300);
  $("effectSelect").value=effectStyle;
  $("typingToggle").textContent=typingEnabled?"⌨️ 文字演出 ON":"⌨️ 文字演出 OFF";
  $("typingToggle").setAttribute("aria-pressed",String(typingEnabled));
@@ -558,7 +561,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.4.3";
+  const current = "1.4.4";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
