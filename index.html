@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.2.9">
+<meta name="app-version" content="1.3.0">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -27,10 +27,17 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .phrase{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dce3ed;border-radius:12px;padding:6px}
 .phrase-text{flex:1;text-align:left;background:transparent;overflow-wrap:anywhere}
 .delete{background:#f1f3f5;color:#64748b;font-size:13px;padding:7px 9px}
-.sticker-grid{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:7px;width:62px;max-height:76vh;overflow-y:auto;padding:5px;background:#eaf0faeF;border:1px solid #d7e1ef;border-radius:16px}
-.sticker{background:white;border:1px solid #e1e8f2;border-radius:13px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:55px;width:50px;flex-shrink:0;transition:transform .15s,box-shadow .15s}
-.sticker .emoji{font-size:27px;line-height:1.1}.sticker .label{font-size:9px;color:#526078}
-.sticker:active{transform:scale(.91)}
+.sticker-grid{display:grid;grid-template-columns:repeat(var(--sticker-columns,4),minmax(0,1fr));gap:9px;width:100%;max-height:none;overflow:visible;padding:10px;background:#eaf0fa;border:1px solid #d7e1ef;border-radius:16px}
+.sticker-card{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sticker{background:white;border:1px solid #e1e8f2;border-radius:13px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:65px;width:100%;transition:transform .15s,box-shadow .15s}
+.sticker .emoji{font-size:var(--sticker-size,30px);line-height:1.1}.sticker .label{font-size:11px;color:#526078;overflow-wrap:anywhere;text-align:center}
+.sticker:active{transform:scale(.96)}
+.sticker-actions{display:flex;gap:4px}.sticker-actions button{flex:1;padding:5px 2px;font-size:11px;background:#fff;border:1px solid #dce3ed;color:#526078}
+.sticker-settings{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;padding:12px;background:#f7f9fc;border:1px solid #dce3ed;border-radius:12px}
+.sticker-settings label{display:flex;align-items:center;gap:6px;font-size:13px}
+.sticker-settings input[type=range]{width:105px}
+.sticker-add{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.sticker-add input{min-width:0;flex:1;padding:10px;border:1px solid #d5deeb;border-radius:10px;font-size:15px}
 .fullscreen{position:fixed;inset:0;z-index:10;background:white;display:none;flex-direction:column;padding:16px}
 .full-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .size-controls{display:flex;gap:7px}.size-controls button{background:#e8efff;color:#174ea6;min-width:44px}
@@ -62,7 +69,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 @keyframes pop{0%{transform:scale(.2) rotate(-18deg);opacity:0}35%{transform:scale(1.2) rotate(8deg);opacity:1}75%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(9);opacity:0}}
 @keyframes particle{0%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2);opacity:0}}
-@media(max-width:480px){body{padding:12px}.top h1{font-size:19px}.message{font-size:22px}.main{padding-right:68px}.sticker-grid{right:5px;width:56px;max-height:72vh}.sticker{width:44px;min-height:50px}.sticker .emoji{font-size:24px}}
+@media(max-width:480px){body{padding:12px}.top h1{font-size:19px}.message{font-size:22px}.sticker-grid{gap:6px;padding:7px}.sticker{min-height:55px}.sticker .label{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.effect-center,.effect-ring,.effect-particle{animation-duration:.01ms}}
 </style>
 </head>
@@ -99,6 +106,15 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <button class="show" id="fullScreenButton" style="width:100%">全画面で相手に見せる</button>
 
   <div class="section-title"><h2>気持ちスタンプ</h2><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 効果音 ON</button></div>
+  <div class="sticker-settings">
+    <label>スタンプの大きさ <input id="stickerSize" type="range" min="20" max="52" step="2" value="30"><span id="stickerSizeValue">30px</span></label>
+    <label>1列の個数 <input id="stickerColumns" type="range" min="1" max="6" step="1" value="4"><span id="stickerColumnsValue">4個</span></label>
+  </div>
+  <div class="sticker-add">
+    <input id="newStickerEmoji" aria-label="スタンプの絵文字" placeholder="絵文字（例：🌈）" maxlength="8">
+    <input id="newStickerLabel" aria-label="スタンプの文字" placeholder="表示する文字">
+    <button class="show" id="addSticker" type="button">＋スタンプ追加</button>
+  </div>
   <div class="sticker-grid" id="stickerGrid"></div>
 
   <div class="section-title"><h2>よく使う言葉</h2><span class="help">＋で入力中の言葉を追加</span></div>
@@ -128,7 +144,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.2.9";
+ const APP_VERSION = "1.3.0";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -185,7 +201,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   const input=$("messageInput"), output=$("messageOutput"), phraseList=$("phraseList");
  const fullScreen=$("fullScreen"), fullMessage=$("fullMessage"), effect=$("stickerEffect");
  const defaults=["はい","いいえ","ありがとう","お願いします","少し待ってください","文字で伝えたいです","今は話すことが難しいです"];
- const stickers=[
+ let stickers=[
    ["😊","うれしい"],["😂","楽しい"],["😍","大好き"],["🥰","うれしい・感謝"],
    ["😢","悲しい"],["😭","つらい"],["😟","不安"],["😡","怒っている"],
    ["😴","眠い"],["😖","困っている"],["😮","びっくり"],["👍","いいね"],
@@ -240,7 +256,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      history.replaceState(null, "", location.pathname + location.search);
    }
  } catch(e) {}
- let fontSize=42, phrases=defaults.slice(), historyItems=[], announcementHistory=[], currentTheme="default", effectStyle="sparkle", typingEnabled=false;
+ let fontSize=42, phrases=defaults.slice(), historyItems=[], announcementHistory=[], currentTheme="default", effectStyle="sparkle", typingEnabled=false, stickerSize=30, stickerColumns=4;
  try {
    const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
    if(saved && Array.isArray(saved.phrases)) phrases=saved.phrases.filter(x=>typeof x==="string");
@@ -251,6 +267,9 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    if(saved && typeof saved.theme==="string") currentTheme=saved.theme;
    if(saved && typeof saved.effectStyle==="string") effectStyle=saved.effectStyle;
    if(saved && typeof saved.typingEnabled==="boolean") typingEnabled=saved.typingEnabled;
+    if(saved && Array.isArray(saved.stickers)) stickers=saved.stickers.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="string").map(x=>[x[0],x[1]]);
+    if(saved && Number.isFinite(saved.stickerSize)) stickerSize=Math.max(20,Math.min(52,saved.stickerSize));
+    if(saved && Number.isFinite(saved.stickerColumns)) stickerColumns=Math.max(1,Math.min(6,saved.stickerColumns));
  } catch(e) {}
  // 前バージョンの保存データも引き継ぐ
  if(!localStorage.getItem(storageKey)){
@@ -260,7 +279,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    }catch(e){}
  }
  function saveAll(){
-   try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent,history:historyItems,announcements:announcementHistory,theme:currentTheme,effectStyle,typingEnabled}));}catch(e){}
+   try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent,history:historyItems,announcements:announcementHistory,theme:currentTheme,effectStyle,typingEnabled,stickers,stickerSize,stickerColumns}));}catch(e){}
  }
  function display(){
    const v=input.value.trim();if(!v)return false;
@@ -382,19 +401,52 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    clearTimeout(playEffect.timer);
    playEffect.timer=setTimeout(()=>effect.classList.remove("show-effect"),3000);
  }
+ function applyStickerLayout(){
+   const grid=$("stickerGrid");
+   grid.style.setProperty("--sticker-columns",stickerColumns);
+   grid.style.setProperty("--sticker-size",stickerSize+"px");
+   $("stickerSize").value=String(stickerSize);
+   $("stickerSizeValue").textContent=stickerSize+"px";
+   $("stickerColumns").value=String(stickerColumns);
+   $("stickerColumnsValue").textContent=stickerColumns+"個";
+ }
  function renderStickers(){
    const grid=$("stickerGrid");grid.replaceChildren();
-   stickers.forEach(([emoji,label])=>{
-     const b=document.createElement("button");b.className="sticker";
+   stickers.forEach(([emoji,label],index)=>{
+     const card=document.createElement("div");card.className="sticker-card";
+     const b=document.createElement("button");b.className="sticker";b.type="button";
      const e=document.createElement("span");e.className="emoji";e.textContent=emoji;
      const t=document.createElement("span");t.className="label";t.textContent=label;
-     b.append(e,t);
-     b.addEventListener("click",()=>{
-       playEffect(emoji,label);
+     b.append(e,t);b.addEventListener("click",()=>playEffect(emoji,label));
+     const actions=document.createElement("div");actions.className="sticker-actions";
+     const edit=document.createElement("button");edit.type="button";edit.textContent="文字変更";
+     edit.addEventListener("click",()=>{
+       const next=prompt("スタンプに表示する文字を入力してね。",label);
+       if(next===null)return;
+       if(!next.trim()){alert("文字を入力してね。");return;}
+       stickers[index][1]=next.trim();saveAll();renderStickers();
      });
-     grid.append(b);
+     const remove=document.createElement("button");remove.type="button";remove.textContent="削除";
+     remove.addEventListener("click",()=>{
+       if(!confirm("「"+label+"」スタンプを削除する？"))return;
+       stickers.splice(index,1);saveAll();renderStickers();
+     });
+     actions.append(edit,remove);card.append(b,actions);grid.append(card);
    });
+   applyStickerLayout();
  }
+ $("addSticker").addEventListener("click",()=>{
+   const emoji=$("newStickerEmoji").value.trim(), label=$("newStickerLabel").value.trim();
+   if(!emoji||!label){alert("絵文字と表示する文字を両方入力してね。");return;}
+   stickers.push([emoji,label]);$("newStickerEmoji").value="";$("newStickerLabel").value="";
+   saveAll();renderStickers();
+ });
+ $("stickerSize").addEventListener("input",()=>{
+   stickerSize=Number($("stickerSize").value);applyStickerLayout();saveAll();
+ });
+ $("stickerColumns").addEventListener("input",()=>{
+   stickerColumns=Number($("stickerColumns").value);applyStickerLayout();saveAll();
+ });
  input.addEventListener("input",saveAll);
  $("addPhrase").addEventListener("click",()=>{
    const v=input.value.trim();if(!v){alert("追加したい言葉を入力してね。");return;}
