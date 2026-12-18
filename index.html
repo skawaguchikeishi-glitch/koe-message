@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.1.2">
+<meta name="app-version" content="1.1.4">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -117,7 +117,11 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
          let saved = "";
          try { saved = localStorage.getItem("koe-message-app-v3") || ""; } catch(e) {}
          const target = new URL(manifest.appUrl || APP_URL, APP_URL);
-         if (saved) target.hash = "restore=" + encodeURIComponent(saved);
+         // キャッシュされた古いHTMLを避け、クリックした時だけ最新版へ移動する。
+         target.searchParams.set("app_update", latest + "-" + Date.now());
+         if (location.protocol === "file:" && saved) {
+           target.hash = "restore=" + encodeURIComponent(saved);
+         }
          location.assign(target.href);
        };
      } else {
