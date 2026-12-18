@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.2.4">
+<meta name="app-version" content="1.2.5">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:18px}
@@ -18,6 +18,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .buttons{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 20px}
 .show{background:#2563eb;color:white}.speak{background:#d9f3e5;color:#17633b}.clear{background:#e5e7eb;color:#222}
 .message{background:white;border:2px solid #dce3ed;border-radius:16px;padding:22px;min-height:90px;font-size:25px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
+.tools-panel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tools-panel select,.tools-panel button{background:white;border:1px solid #d5deeb;border-radius:10px;padding:9px 11px;font-size:14px;color:#243044}.history-list{display:flex;flex-direction:column;gap:7px}.history-item{display:flex;gap:7px;align-items:center;background:white;border:1px solid #dce3ed;border-radius:10px;padding:7px}.history-item button:first-child{flex:1;text-align:left;background:transparent;overflow-wrap:anywhere}.history-item button:last-child{background:#f1f3f5;padding:7px 9px;font-size:12px}.typing-cursor::after{content:"▍";animation:blink .8s steps(2,start) infinite}@keyframes blink{to{visibility:hidden}}
 .section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
 .section-title h2{font-size:18px;margin:0}.help{color:#64748b;font-size:13px}
 .sound-toggle{background:#e8efff;color:#174ea6;font-size:13px;padding:8px 11px;border:1px solid #cbdaf5}.sound-toggle[aria-pressed="false"]{background:#eef0f3;color:#64748b}
@@ -79,6 +80,13 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
     <button class="clear" id="clearMessage">クリア</button>
   </div>
   <div class="message" id="messageOutput">ここにメッセージが表示されます</div>
+  <div class="tools-panel">
+    <select id="themeSelect" aria-label="画面テーマ"><option value="default">テーマ：標準</option><option value="sky">空</option><option value="ocean">海</option><option value="night">夜空</option><option value="sakura">桜</option></select>
+    <select id="effectSelect" aria-label="スタンプエフェクト"><option value="sparkle">エフェクト：キラキラ</option><option value="heart">ハート</option><option value="flower">花</option><option value="star">星</option></select>
+    <button id="typingToggle" type="button" aria-pressed="false">⌨️ 文字演出 OFF</button>
+  </div>
+  <div class="section-title"><h2>メッセージ履歴</h2><span class="help">表示した言葉を保存</span></div>
+  <div class="history-list" id="historyList"><span class="help">まだ履歴はありません</span></div>
   <button class="show" id="fullScreenButton" style="width:100%">全画面で相手に見せる</button>
 
   <div class="section-title"><h2>気持ちスタンプ</h2><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 効果音 ON</button></div>
@@ -111,7 +119,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <div id="stickerEffect" aria-hidden="true"></div>
 <script>
 (() => {
- const APP_VERSION = "1.2.4";
+ const APP_VERSION = "1.2.5";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -214,12 +222,16 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      history.replaceState(null, "", location.pathname + location.search);
    }
  } catch(e) {}
- let fontSize=42, phrases=defaults.slice();
+ let fontSize=42, phrases=defaults.slice(), historyItems=[], currentTheme="default", effectStyle="sparkle", typingEnabled=false;
  try {
    const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
    if(saved && Array.isArray(saved.phrases)) phrases=saved.phrases.filter(x=>typeof x==="string");
    if(saved && typeof saved.input==="string") input.value=saved.input;
    if(saved && typeof saved.output==="string") output.textContent=saved.output;
+   if(saved && Array.isArray(saved.history)) historyItems=saved.history.filter(x=>typeof x==="string").slice(0,12);
+   if(saved && typeof saved.theme==="string") currentTheme=saved.theme;
+   if(saved && typeof saved.effectStyle==="string") effectStyle=saved.effectStyle;
+   if(saved && typeof saved.typingEnabled==="boolean") typingEnabled=saved.typingEnabled;
  } catch(e) {}
  // 前バージョンの保存データも引き継ぐ
  if(!localStorage.getItem(storageKey)){
@@ -229,12 +241,30 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    }catch(e){}
  }
  function saveAll(){
-   try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent}));}catch(e){}
+   try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent,history:historyItems,theme:currentTheme,effectStyle,typingEnabled}));}catch(e){}
  }
  function display(){
    const v=input.value.trim();if(!v)return false;
-   output.textContent=v;saveAll();return true;
+   if(!historyItems.includes(v)){historyItems.unshift(v);historyItems=historyItems.slice(0,12);}
+   if(typingEnabled){typeMessage(output,v);}else{output.textContent=v;}
+   saveAll();renderHistory();return true;
  }
+ function typeMessage(target,value){
+   target.classList.add("typing-cursor");target.textContent="";
+   let i=0;const step=()=>{if(i>=value.length){target.classList.remove("typing-cursor");return;}target.textContent+=value.charAt(i++);setTimeout(step,Math.min(65,Math.max(18,4200/Math.max(value.length,1))));};step();
+ }
+ function renderHistory(){
+   const list=$("historyList");list.replaceChildren();
+   if(!historyItems.length){const empty=document.createElement("span");empty.className="help";empty.textContent="まだ履歴はありません";list.append(empty);return;}
+   historyItems.forEach((value,index)=>{const row=document.createElement("div");row.className="history-item";const use=document.createElement("button");use.textContent=value;use.addEventListener("click",()=>{input.value=value;display();});const del=document.createElement("button");del.textContent="削除";del.addEventListener("click",()=>{historyItems.splice(index,1);saveAll();renderHistory();});row.append(use,del);list.append(row);});
+ }
+ function applyTheme(){
+   const themes={default:["#f3f6fb","#243044","#ffffff"],sky:["#eaf5ff","#23415f","#ffffff"],ocean:["#e5f7f7","#164b50","#f7ffff"],night:["#202943","#f1f5ff","#34415f"],sakura:["#fff0f5","#603b50","#fffafd"]};
+   const t=themes[currentTheme]||themes.default;document.body.style.background=t[0];document.body.style.color=t[1];output.style.background=t[2];output.style.color=t[1];$("themeSelect").value=currentTheme;
+ }
+ $("themeSelect").addEventListener("change",()=>{currentTheme=$("themeSelect").value;applyTheme();saveAll();});
+ $("effectSelect").addEventListener("change",()=>{effectStyle=$("effectSelect").value;saveAll();});
+ $("typingToggle").addEventListener("click",()=>{typingEnabled=!typingEnabled;$("typingToggle").textContent=typingEnabled?"⌨️ 文字演出 ON":"⌨️ 文字演出 OFF";$("typingToggle").setAttribute("aria-pressed",String(typingEnabled));saveAll();});
  function renderPhrases(){
    phraseList.replaceChildren();
    phrases.forEach((phrase,index)=>{
@@ -283,7 +313,8 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    content.append(center,caption);
    const ring=document.createElement("div");ring.className="effect-ring";
    effect.append(ring,content);
-   const particles=["✨","⭐","💫","💕","🌟","✦"];
+   const particleSets={sparkle:["✨","⭐","💫","🌟","✦"],heart:["💗","💕","💖","💘","❤️"],flower:["🌸","🌼","🌺","🌷","✿"],star:["⭐","🌟","✨","✦","🌠"]};
+   const particles=particleSets[effectStyle]||particleSets.sparkle;
    for(let i=0;i<8;i++){
      const p=document.createElement("span");p.className="effect-particle";
      p.textContent=particles[i%particles.length];
@@ -393,7 +424,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  $("backButton").addEventListener("click",()=>fullScreen.style.display="none");
  $("smallerText").addEventListener("click",()=>{fontSize=Math.max(16,fontSize-4);fullMessage.style.fontSize=fontSize+"px";});
  $("largerText").addEventListener("click",()=>{fontSize=Math.min(100,fontSize+4);fullMessage.style.fontSize=fontSize+"px";});
- renderPhrases();renderStickers();
+ renderPhrases();renderStickers();renderHistory();applyTheme();
+ $("effectSelect").value=effectStyle;
+ $("typingToggle").textContent=typingEnabled?"⌨️ 文字演出 ON":"⌨️ 文字演出 OFF";
+ $("typingToggle").setAttribute("aria-pressed",String(typingEnabled));
  checkForUpdate();
  setInterval(checkForUpdate, 2 * 1000);
 })();
