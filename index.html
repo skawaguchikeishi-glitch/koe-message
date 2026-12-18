@@ -199,11 +199,15 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    if (queryNotes) release = {version: APP_VERSION, notes: JSON.parse(decodeURIComponent(queryNotes))};
    if (!release) release = JSON.parse(localStorage.getItem("koe-message-pending-release") || "null");
    if (release && release.version === APP_VERSION) {
-     if(!announcementHistory.some(item=>item.version===release.version)){
-       announcementHistory.unshift({version:release.version,notes:Array.isArray(release.notes)?release.notes:[],date:new Date().toLocaleDateString("ja-JP")});
-       announcementHistory=announcementHistory.slice(0,30);
-       saveAll();
-     }
+     try{
+       const savedState=JSON.parse(localStorage.getItem("koe-message-app-v3")||"{}");
+       const announcements=Array.isArray(savedState.announcements)?savedState.announcements:[];
+       if(!announcements.some(item=>item && item.version===release.version)){
+         announcements.unshift({version:release.version,notes:Array.isArray(release.notes)?release.notes:[],date:new Date().toLocaleDateString("ja-JP")});
+         savedState.announcements=announcements.slice(0,30);
+         localStorage.setItem("koe-message-app-v3",JSON.stringify(savedState));
+       }
+     }catch(e){}
      $("releaseVersion").textContent = "バージョン " + release.version + " の変更内容";
      const list = $("releaseList");
      (Array.isArray(release.notes) ? release.notes : []).forEach(note => {
