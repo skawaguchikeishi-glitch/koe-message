@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.5.1">
+<meta name="app-version" content="1.5.2">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.1</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.2</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -164,16 +164,9 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <div class="announcement-list" id="announcementList"><span class="help">まだお知らせはありません</span></div>
   <div class="section-title"><h2>メッセージ履歴</h2><span class="help">表示した言葉を保存</span></div>
   <div class="history-list" id="historyList"><span class="help">まだ履歴はありません</span></div>
-  <section class="feature-panel" aria-labelledby="cardHeading">
-    <h2 id="cardHeading">⑤ メッセージカード</h2>
-    <p class="feature-help">入力した言葉をカード画像にして保存できるよ。スタンプも一緒に入れたいときは、絵文字をメッセージに加えてね。</p>
-    <div class="card-preview" id="cardPreview">ここにメッセージカードのプレビューが表示されます。</div>
-    <div class="card-actions">
-      <button class="show" id="makeCard" type="button">カードを作って画像保存</button>
-    </div>
-  </section>
+
   <section class="feature-panel" aria-labelledby="moodHeading">
-    <h2 id="moodHeading">⑥ 今日の気持ち記録</h2>
+    <h2 id="moodHeading">⑤ 今日の気持ち記録</h2>
     <p class="feature-help">日付を選んで、その日の気持ちを記録できるよ。記録はこのブラウザに保存されるよ。</p>
     <div class="mood-toolbar">
       <button id="moodPrev" type="button" aria-label="前の月">◀</button>
@@ -199,7 +192,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   </section>
 
   <section class="feature-panel" aria-labelledby="quickHeading">
-    <h2 id="quickHeading">⑦ ワンタッチ返信</h2>
+    <h2 id="quickHeading">⑥ ワンタッチ返信</h2>
     <p class="feature-help">ボタンを押すだけで、よく使う返事を表示できるよ。</p>
     <div class="quick-replies" id="quickReplies">
       <button type="button" data-message="はい">はい</button>
@@ -214,7 +207,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   </section>
 
   <section class="feature-panel" aria-labelledby="recordHeading">
-    <h2 id="recordHeading">⑧ 自分の声を録音</h2>
+    <h2 id="recordHeading">⑦ 自分の声を録音</h2>
     <p class="feature-help">マイクの使用を許可すると、自分の声を録音して再生できるよ。録音はこの画面の中だけで使い、サーバーには送信しないよ。</p>
     <div class="voice-controls">
       <button id="recordVoice" type="button">● 録音開始</button>
@@ -240,11 +233,21 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
       <div class="sticker-grid" id="stickerGrid"></div>
     </section>
   </div>
+  <section class="fullscreen" id="fullScreen" aria-label="全画面メッセージ">
+    <div class="full-top">
+      <button class="clear" id="backButton" type="button">← 戻る</button>
+      <div class="size-controls">
+        <button id="smallerText" type="button" aria-label="文字を小さく">A−</button>
+        <button id="largerText" type="button" aria-label="文字を大きく">A＋</button>
+      </div>
+    </div>
+    <div class="full-message" id="fullMessage">ここにメッセージが表示されます</div>
+  </section>
   <p style="font-size:12px;color:#64748b;margin-top:18px">入力内容・定型文はこのブラウザに自動保存されます。</p>
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.5.1";
+ const APP_VERSION = "1.5.2";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -507,48 +510,6 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  $("themeSelect").addEventListener("change",()=>{currentTheme=$("themeSelect").value;applyTheme();saveAll();});
  $("effectSelect").addEventListener("change",()=>{effectStyle=$("effectSelect").value;saveAll();});
  $("typingToggle").addEventListener("click",()=>{typingEnabled=!typingEnabled;$("typingToggle").textContent=typingEnabled?"⌨️ 文字演出 ON":"⌨️ 文字演出 OFF";$("typingToggle").setAttribute("aria-pressed",String(typingEnabled));saveAll();});
- // メッセージカードを画像として保存
- function drawWrappedText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
-   const chars=Array.from(text||"");
-   let line="",lines=[];
-   chars.forEach(ch=>{
-     const test=line+ch;
-     if(line && ctx.measureText(test).width>maxWidth){lines.push(line);line=ch;}else{line=test;}
-   });
-   if(line)lines.push(line);
-   if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+"…";}
-   lines.forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight));
-   return lines.length;
- }
- $("makeCard").addEventListener("click",()=>{
-   const message=input.value.trim()||output.textContent.trim();
-   if(!message || message==="ここにメッセージが表示されます"){alert("先にメッセージを入力してね。");return;}
-   const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=800;
-   const ctx=canvas.getContext("2d");if(!ctx){alert("このブラウザでは画像を作れません。");return;}
-   const palettes={default:["#eaf2ff","#24446f"],sky:["#dff1ff","#23415f"],ocean:["#d9f4f2","#164b50"],night:["#263452","#ffffff"],sakura:["#ffe8f0","#603b50"]};
-   const palette=palettes[currentTheme]||palettes.default;
-   ctx.fillStyle=palette[0];ctx.fillRect(0,0,canvas.width,canvas.height);
-   ctx.fillStyle="#ffffff";ctx.beginPath();ctx.roundRect(55,55,1090,690,38);ctx.fill();
-   ctx.fillStyle=palette[1];ctx.textAlign="center";
-   ctx.font="bold 34px sans-serif";ctx.fillText("💬 こえのメッセージ",600,145);
-   ctx.font="bold 52px sans-serif";
-   const lines=drawWrappedText(ctx,message,600,310,900,76,5);
-   ctx.font="24px sans-serif";ctx.fillStyle="#64748b";
-   ctx.fillText(new Date().toLocaleDateString("ja-JP"),600,680);
-   ctx.font="22px sans-serif";ctx.fillText("伝えたい気持ちを、あなたのペースで。",600,720);
-   canvas.toBlob(blob=>{
-     if(!blob){alert("画像の保存に失敗しました。");return;}
-     const url=URL.createObjectURL(blob),a=document.createElement("a");
-     a.href=url;a.download="こえのメッセージカード.png";a.click();
-     setTimeout(()=>URL.revokeObjectURL(url),1000);
-   },"image/png");
- });
- function renderCardPreview(){
-   const preview=$("cardPreview");
-   const message=input.value.trim()||output.textContent.trim();
-   preview.textContent=message&&message!=="ここにメッセージが表示されます"?message:"ここにメッセージカードのプレビューが表示されます。";
- }
- input.addEventListener("input",renderCardPreview);
  // 日付ごとの気持ちカレンダー
  function dateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
  function renderMoodCalendar(){
@@ -835,7 +796,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.5.1";
+  const current = "1.5.2";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
