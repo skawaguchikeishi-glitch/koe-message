@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.4.4">
+<meta name="app-version" content="1.4.5">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -24,7 +24,26 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .buttons{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 20px}
 .show{background:#2563eb;color:white}.speak{background:#d9f3e5;color:#17633b}.clear{background:#e5e7eb;color:#222}
 .message{background:white;border:2px solid #dce3ed;border-radius:16px;padding:22px;min-height:90px;font-size:25px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
-.tools-panel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tools-panel select,.tools-panel button{background:white;border:1px solid #d5deeb;border-radius:10px;padding:9px 11px;font-size:14px;color:#243044}.history-list{display:flex;flex-direction:column;gap:7px}.history-item{display:flex;gap:7px;align-items:center;background:white;border:1px solid #dce3ed;border-radius:10px;padding:7px}.history-item button:first-child{flex:1;text-align:left;background:transparent;overflow-wrap:anywhere}.history-item button:last-child{background:#f1f3f5;padding:7px 9px;font-size:12px}.typing-cursor::after{content:"▍";animation:blink .8s steps(2,start) infinite}@keyframes blink{to{visibility:hidden}}
+.tools-panel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tools-panel select,.tools-panel button{background:white;border:1px solid #d5deeb;border-radius:10px;padding:9px 11px;font-size:14px;color:#243044}.history-list{display:flex;flex-direction:column;gap:7px}
+.feature-panel{margin:18px 0;padding:16px;background:#fff;border:1px solid #dce3ed;border-radius:16px}
+.feature-panel h2{font-size:18px;margin:0}
+.feature-help{font-size:13px;color:#64748b;line-height:1.6;margin:5px 0 12px}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.card-preview{padding:18px;border:1px dashed #b9c8dc;border-radius:14px;background:#f8fbff;white-space:pre-wrap;overflow-wrap:anywhere;min-height:70px}
+.mood-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mood-toolbar button,.mood-choice{background:#edf3fc;color:#243044;border:1px solid #dce3ed}
+.mood-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.mood-weekday,.mood-day{min-width:0;text-align:center;padding:7px 2px;font-size:13px}
+.mood-weekday{color:#64748b;font-weight:700}
+.mood-day{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mood-day.selected{outline:2px solid #2563eb;background:#eff6ff}
+.mood-day.today{border-color:#60a5fa}
+.mood-day .mood-mark{font-size:17px;line-height:1.1}
+.mood-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.mood-choice{flex:1 1 95px;padding:10px 6px;font-size:14px}
+.mood-choice span{display:block;font-size:23px}
+.mood-status{font-size:13px;color:#475569;margin-top:10px;min-height:20px}
+@media(max-width:480px){.mood-day{min-height:42px;font-size:12px}.feature-panel{padding:12px}}.history-item{display:flex;gap:7px;align-items:center;background:white;border:1px solid #dce3ed;border-radius:10px;padding:7px}.history-item button:first-child{flex:1;text-align:left;background:transparent;overflow-wrap:anywhere}.history-item button:last-child{background:#f1f3f5;padding:7px 9px;font-size:12px}.typing-cursor::after{content:"▍";animation:blink .8s steps(2,start) infinite}@keyframes blink{to{visibility:hidden}}
 .section-title{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
 .section-title h2{font-size:18px;margin:0}.help{color:#64748b;font-size:13px}
 .sound-toggle{background:#e8efff;color:#174ea6;font-size:13px;padding:8px 11px;border:1px solid #cbdaf5}.sound-toggle[aria-pressed="false"]{background:#eef0f3;color:#64748b}
@@ -124,6 +143,34 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <div class="announcement-list" id="announcementList"><span class="help">まだお知らせはありません</span></div>
   <div class="section-title"><h2>メッセージ履歴</h2><span class="help">表示した言葉を保存</span></div>
   <div class="history-list" id="historyList"><span class="help">まだ履歴はありません</span></div>
+  <section class="feature-panel" aria-labelledby="cardHeading">
+    <h2 id="cardHeading">⑤ メッセージカード</h2>
+    <p class="feature-help">入力した言葉をカード画像にして保存できるよ。スタンプも一緒に入れたいときは、絵文字をメッセージに加えてね。</p>
+    <div class="card-preview" id="cardPreview">ここにメッセージカードのプレビューが表示されます。</div>
+    <div class="card-actions">
+      <button class="show" id="makeCard" type="button">カードを作って画像保存</button>
+    </div>
+  </section>
+  <section class="feature-panel" aria-labelledby="moodHeading">
+    <h2 id="moodHeading">⑥ 今日の気持ち記録</h2>
+    <p class="feature-help">日付を選んで、その日の気持ちを記録できるよ。記録はこのブラウザに保存されるよ。</p>
+    <div class="mood-toolbar">
+      <button id="moodPrev" type="button" aria-label="前の月">◀</button>
+      <strong id="moodMonth"></strong>
+      <button id="moodNext" type="button" aria-label="次の月">▶</button>
+    </div>
+    <div class="mood-calendar" id="moodCalendar"></div>
+    <div class="mood-choices" id="moodChoices">
+      <button class="mood-choice" type="button" data-emoji="😊" data-label="うれしい"><span>😊</span>うれしい</button>
+      <button class="mood-choice" type="button" data-emoji="😌" data-label="安心"><span>😌</span>安心</button>
+      <button class="mood-choice" type="button" data-emoji="😐" data-label="ふつう"><span>😐</span>ふつう</button>
+      <button class="mood-choice" type="button" data-emoji="😟" data-label="不安"><span>😟</span>不安</button>
+      <button class="mood-choice" type="button" data-emoji="😢" data-label="悲しい"><span>😢</span>悲しい</button>
+      <button class="mood-choice" type="button" data-emoji="😴" data-label="つかれた"><span>😴</span>つかれた</button>
+    </div>
+    <div class="mood-status" id="moodStatus" aria-live="polite">カレンダーの日付を選んで気持ちを記録してね。</div>
+    <button class="clear" id="deleteMood" type="button">選択した日の記録を削除</button>
+  </section>
   <button class="show" id="fullScreenButton" style="width:100%">全画面で相手に見せる</button>
     </section>
     <section class="sticker-panel">
@@ -144,7 +191,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.4.4";
+ const APP_VERSION = "1.4.5";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -247,13 +294,13 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      history.replaceState(null, "", location.pathname + location.search);
    }
  } catch(e) {}
- let fontSize=42, phrases=defaults.slice(), historyItems=[], announcementHistory=[], currentTheme="default", effectStyle="sparkle", typingEnabled=false, stickerSize=30, stickerColumns=4;
+ let fontSize=42, phrases=defaults.slice(), historyItems=[], announcementHistory=[], currentTheme="default", effectStyle="sparkle", typingEnabled=false, stickerSize=30, stickerColumns=4, moodRecords=[], selectedMoodDate=new Date().toLocaleDateString("sv-SE"), moodMonthDate=new Date();
  try {
    const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
    if(saved && Array.isArray(saved.phrases)) phrases=saved.phrases.filter(x=>typeof x==="string");
    if(saved && typeof saved.input==="string") input.value=saved.input;
    if(saved && typeof saved.output==="string") output.textContent=saved.output;
-   if(saved && Array.isArray(saved.history)) historyItems=saved.history.filter(x=>typeof x==="string").slice(0,12);
+   if(saved && Array.isArray(saved.history)) historyItems=saved.history.filter(x=>typeof x==="string").slice(0,12);\n   if(saved && Array.isArray(saved.moodRecords)) moodRecords=saved.moodRecords.filter(x=>x && /^\\d{4}-\\d{2}-\\d{2}$/.test(x.date) && typeof x.emoji==="string" && typeof x.label==="string");
    if(saved && Array.isArray(saved.announcements)) announcementHistory=saved.announcements.filter(x=>x && typeof x.version==="string").slice(0,30);
    if(saved && typeof saved.theme==="string") currentTheme=saved.theme;
    if(saved && typeof saved.effectStyle==="string") effectStyle=saved.effectStyle;
@@ -293,7 +340,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  // 起動時点の標準セットを保存し、追加操作を待たずに次回も表示できるようにする。
  saveAll();
  function saveAll(){
-   try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent,history:historyItems,announcements:announcementHistory,theme:currentTheme,effectStyle,typingEnabled,stickers,stickerSize,stickerColumns}));}catch(e){}
+   try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent,history:historyItems,announcements:announcementHistory,theme:currentTheme,effectStyle,typingEnabled,stickers,stickerSize,stickerColumns,moodRecords}));}catch(e){}
  }
  function display(){
    const v=input.value.trim();if(!v)return false;
@@ -345,6 +392,88 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  $("themeSelect").addEventListener("change",()=>{currentTheme=$("themeSelect").value;applyTheme();saveAll();});
  $("effectSelect").addEventListener("change",()=>{effectStyle=$("effectSelect").value;saveAll();});
  $("typingToggle").addEventListener("click",()=>{typingEnabled=!typingEnabled;$("typingToggle").textContent=typingEnabled?"⌨️ 文字演出 ON":"⌨️ 文字演出 OFF";$("typingToggle").setAttribute("aria-pressed",String(typingEnabled));saveAll();});
+ // メッセージカードを画像として保存
+ function drawWrappedText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
+   const chars=Array.from(text||"");
+   let line="",lines=[];
+   chars.forEach(ch=>{
+     const test=line+ch;
+     if(line && ctx.measureText(test).width>maxWidth){lines.push(line);line=ch;}else{line=test;}
+   });
+   if(line)lines.push(line);
+   if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+"…";}
+   lines.forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight));
+   return lines.length;
+ }
+ $("makeCard").addEventListener("click",()=>{
+   const message=input.value.trim()||output.textContent.trim();
+   if(!message || message==="ここにメッセージが表示されます"){alert("先にメッセージを入力してね。");return;}
+   const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=800;
+   const ctx=canvas.getContext("2d");if(!ctx){alert("このブラウザでは画像を作れません。");return;}
+   const palettes={default:["#eaf2ff","#24446f"],sky:["#dff1ff","#23415f"],ocean:["#d9f4f2","#164b50"],night:["#263452","#ffffff"],sakura:["#ffe8f0","#603b50"]};
+   const palette=palettes[currentTheme]||palettes.default;
+   ctx.fillStyle=palette[0];ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.fillStyle="#ffffff";ctx.beginPath();ctx.roundRect(55,55,1090,690,38);ctx.fill();
+   ctx.fillStyle=palette[1];ctx.textAlign="center";
+   ctx.font="bold 34px sans-serif";ctx.fillText("💬 こえのメッセージ",600,145);
+   ctx.font="bold 52px sans-serif";
+   const lines=drawWrappedText(ctx,message,600,310,900,76,5);
+   ctx.font="24px sans-serif";ctx.fillStyle="#64748b";
+   ctx.fillText(new Date().toLocaleDateString("ja-JP"),600,680);
+   ctx.font="22px sans-serif";ctx.fillText("伝えたい気持ちを、あなたのペースで。",600,720);
+   canvas.toBlob(blob=>{
+     if(!blob){alert("画像の保存に失敗しました。");return;}
+     const url=URL.createObjectURL(blob),a=document.createElement("a");
+     a.href=url;a.download="こえのメッセージカード.png";a.click();
+     setTimeout(()=>URL.revokeObjectURL(url),1000);
+   },"image/png");
+ });
+ function renderCardPreview(){
+   const preview=$("cardPreview");
+   const message=input.value.trim()||output.textContent.trim();
+   preview.textContent=message&&message!=="ここにメッセージが表示されます"?message:"ここにメッセージカードのプレビューが表示されます。";
+ }
+ input.addEventListener("input",renderCardPreview);
+ // 日付ごとの気持ちカレンダー
+ function dateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+ function renderMoodCalendar(){
+   const year=moodMonthDate.getFullYear(),month=moodMonthDate.getMonth();
+   $("moodMonth").textContent=year+"年"+(month+1)+"月";
+   const calendar=$("moodCalendar");calendar.replaceChildren();
+   ["日","月","火","水","木","金","土"].forEach(day=>{const el=document.createElement("div");el.className="mood-weekday";el.textContent=day;calendar.append(el);});
+   const first=new Date(year,month,1).getDay(),last=new Date(year,month+1,0).getDate();
+   for(let i=0;i<first;i++){const blank=document.createElement("div");calendar.append(blank);}
+   const today=dateKey(new Date());
+   for(let day=1;day<=last;day++){
+     const date=new Date(year,month,day),key=dateKey(date),record=moodRecords.find(r=>r.date===key);
+     const button=document.createElement("button");button.type="button";button.className="mood-day"+(key===selectedMoodDate?" selected":"")+(key===today?" today":"");
+     const number=document.createElement("span");number.textContent=String(day);button.append(number);
+     if(record){const mark=document.createElement("span");mark.className="mood-mark";mark.textContent=record.emoji;button.append(mark);}
+     button.setAttribute("aria-label",key+(record?" "+record.label:""));
+     button.addEventListener("click",()=>{selectedMoodDate=key;renderMoodCalendar();updateMoodStatus();});
+     calendar.append(button);
+   }
+ }
+ function updateMoodStatus(){
+   const record=moodRecords.find(r=>r.date===selectedMoodDate);
+   $("moodStatus").textContent=selectedMoodDate+"："+(record?record.emoji+" "+record.label+" の記録があります。":"まだ記録はありません。気持ちを選んでね。");
+ }
+ $("moodPrev").addEventListener("click",()=>{moodMonthDate=new Date(moodMonthDate.getFullYear(),moodMonthDate.getMonth()-1,1);renderMoodCalendar();});
+ $("moodNext").addEventListener("click",()=>{moodMonthDate=new Date(moodMonthDate.getFullYear(),moodMonthDate.getMonth()+1,1);renderMoodCalendar();});
+ $("moodChoices").addEventListener("click",event=>{
+   const button=event.target.closest("button[data-emoji]");if(!button)return;
+   const record={date:selectedMoodDate,emoji:button.dataset.emoji,label:button.dataset.label};
+   const index=moodRecords.findIndex(r=>r.date===selectedMoodDate);
+   if(index>=0)moodRecords[index]=record;else moodRecords.push(record);
+   moodRecords.sort((a,b)=>a.date.localeCompare(b.date));
+   saveAll();renderMoodCalendar();updateMoodStatus();
+ });
+ $("deleteMood").addEventListener("click",()=>{
+   const before=moodRecords.length;moodRecords=moodRecords.filter(r=>r.date!==selectedMoodDate);
+   if(before!==moodRecords.length){saveAll();renderMoodCalendar();}
+   updateMoodStatus();
+ });
+ renderCardPreview();renderMoodCalendar();updateMoodStatus();
  function renderPhrases(){
    phraseList.replaceChildren();
    phrases.forEach((phrase,index)=>{
@@ -568,7 +697,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.4.4";
+  const current = "1.4.5";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
