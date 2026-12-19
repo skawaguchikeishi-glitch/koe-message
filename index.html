@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.4.5">
+<meta name="app-version" content="1.4.6">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -103,6 +103,14 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </head>
 <body>
 <div id="stickerEffect" aria-live="polite" aria-atomic="true"></div>
+<div id="releaseOverlay" role="dialog" aria-modal="true" aria-labelledby="releaseVersion">
+  <section id="releaseCard">
+    <h2 id="releaseVersion">アップデート完了！</h2>
+    <p>新しい機能や変更内容を確認してね。</p>
+    <ul id="releaseList"></ul>
+    <button id="releaseClose" type="button">確認しました</button>
+  </section>
+</div>
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
@@ -191,7 +199,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.4.5";
+ const APP_VERSION = "1.4.6";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -700,7 +708,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.4.5";
+  const current = "1.4.6";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
