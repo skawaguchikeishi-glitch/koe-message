@@ -300,7 +300,8 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    if(saved && Array.isArray(saved.phrases)) phrases=saved.phrases.filter(x=>typeof x==="string");
    if(saved && typeof saved.input==="string") input.value=saved.input;
    if(saved && typeof saved.output==="string") output.textContent=saved.output;
-   if(saved && Array.isArray(saved.history)) historyItems=saved.history.filter(x=>typeof x==="string").slice(0,12);\n   if(saved && Array.isArray(saved.moodRecords)) moodRecords=saved.moodRecords.filter(x=>x && /^\\d{4}-\\d{2}-\\d{2}$/.test(x.date) && typeof x.emoji==="string" && typeof x.label==="string");
+   if(saved && Array.isArray(saved.history)) historyItems=saved.history.filter(x=>typeof x==="string").slice(0,12);
+   if(saved && Array.isArray(saved.moodRecords)) moodRecords=saved.moodRecords.filter(x=>x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && typeof x.emoji==="string" && typeof x.label==="string");
    if(saved && Array.isArray(saved.announcements)) announcementHistory=saved.announcements.filter(x=>x && typeof x.version==="string").slice(0,30);
    if(saved && typeof saved.theme==="string") currentTheme=saved.theme;
    if(saved && typeof saved.effectStyle==="string") effectStyle=saved.effectStyle;
