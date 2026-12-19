@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.5.0">
+<meta name="app-version" content="1.5.1">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.0</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.1</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -212,22 +212,9 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
       <button type="button" data-message="大丈夫です">大丈夫</button>
     </div>
   </section>
-  <section class="feature-panel" aria-labelledby="pictureHeading">
-    <h2 id="pictureHeading">⑧ 絵カード</h2>
-    <p class="feature-help">絵を押すと、その気持ちや希望をメッセージにできるよ。</p>
-    <div class="picture-cards" id="pictureCards">
-      <button class="picture-card" type="button" data-message="うれしいです"><span>😊</span>うれしい</button>
-      <button class="picture-card" type="button" data-message="悲しいです"><span>😢</span>悲しい</button>
-      <button class="picture-card" type="button" data-message="不安です"><span>😟</span>不安</button>
-      <button class="picture-card" type="button" data-message="少し休憩したいです"><span>☕</span>休憩したい</button>
-      <button class="picture-card" type="button" data-message="水を飲みたいです"><span>🥤</span>水を飲みたい</button>
-      <button class="picture-card" type="button" data-message="トイレに行きたいです"><span>🚻</span>トイレ</button>
-      <button class="picture-card" type="button" data-message="手伝ってください"><span>🆘</span>手伝って</button>
-      <button class="picture-card" type="button" data-message="少し待ってください"><span>✋</span>待って</button>
-    </div>
-  </section>
+
   <section class="feature-panel" aria-labelledby="recordHeading">
-    <h2 id="recordHeading">⑨ 自分の声を録音</h2>
+    <h2 id="recordHeading">⑧ 自分の声を録音</h2>
     <p class="feature-help">マイクの使用を許可すると、自分の声を録音して再生できるよ。録音はこの画面の中だけで使い、サーバーには送信しないよ。</p>
     <div class="voice-controls">
       <button id="recordVoice" type="button">● 録音開始</button>
@@ -257,7 +244,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.5.0";
+ const APP_VERSION = "1.5.1";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -416,13 +403,13 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    saveAll();renderHistory();return true;
  }
 
- // ワンタッチ返信・絵カード：押した文章を入力欄と表示欄に反映する。
+ // ワンタッチ返信：押した文章を入力欄と表示欄に反映する。
  function useQuickMessage(value){
    input.value=value;
    display();
    input.focus();
  }
- ["quickReplies","pictureCards"].forEach(id=>{
+ ["quickReplies"].forEach(id=>{
    const panel=$(id);
    if(panel) panel.addEventListener("click",event=>{
      const button=event.target.closest("button[data-message]");
@@ -848,7 +835,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.5.0";
+  const current = "1.5.1";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
