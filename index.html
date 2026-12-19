@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.4.6">
+<meta name="app-version" content="1.4.7">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -177,7 +177,12 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
       <button class="mood-choice" type="button" data-emoji="😴" data-label="つかれた"><span>😴</span>つかれた</button>
     </div>
     <div class="mood-status" id="moodStatus" aria-live="polite">カレンダーの日付を選んで気持ちを記録してね。</div>
-    <button class="clear" id="deleteMood" type="button">選択した日の記録を削除</button>
+    <label for="moodNote" style="display:block;font-size:14px;font-weight:700;margin:12px 0 6px">この日のこと・気持ちを文章で書く</label>
+    <textarea id="moodNote" rows="4" placeholder="今日あったことや、感じたことを自由に書いてね。" style="min-height:100px;font-size:16px"></textarea>
+    <div class="card-actions">
+      <button class="show" id="saveMoodNote" type="button">文章を保存</button>
+      <button class="clear" id="deleteMood" type="button">選択した日の記録を削除</button>
+    </div>
   </section>
   <button class="show" id="fullScreenButton" style="width:100%">全画面で相手に見せる</button>
     </section>
@@ -199,7 +204,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.4.6";
+ const APP_VERSION = "1.4.7";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -309,7 +314,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    if(saved && typeof saved.input==="string") input.value=saved.input;
    if(saved && typeof saved.output==="string") output.textContent=saved.output;
    if(saved && Array.isArray(saved.history)) historyItems=saved.history.filter(x=>typeof x==="string").slice(0,12);
-   if(saved && Array.isArray(saved.moodRecords)) moodRecords=saved.moodRecords.filter(x=>x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && typeof x.emoji==="string" && typeof x.label==="string");
+   if(saved && Array.isArray(saved.moodRecords)) moodRecords=saved.moodRecords.filter(x=>x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && typeof x.emoji==="string" && typeof x.label==="string").map(x=>({...x,note:typeof x.note==="string"?x.note:""}));
    if(saved && Array.isArray(saved.announcements)) announcementHistory=saved.announcements.filter(x=>x && typeof x.version==="string").slice(0,30);
    if(saved && typeof saved.theme==="string") currentTheme=saved.theme;
    if(saved && typeof saved.effectStyle==="string") effectStyle=saved.effectStyle;
@@ -468,16 +473,38 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  function updateMoodStatus(){
    const record=moodRecords.find(r=>r.date===selectedMoodDate);
    $("moodStatus").textContent=selectedMoodDate+"："+(record?record.emoji+" "+record.label+" の記録があります。":"まだ記録はありません。気持ちを選んでね。");
+   $("moodNote").value=record?.note||"";
  }
  $("moodPrev").addEventListener("click",()=>{moodMonthDate=new Date(moodMonthDate.getFullYear(),moodMonthDate.getMonth()-1,1);renderMoodCalendar();});
  $("moodNext").addEventListener("click",()=>{moodMonthDate=new Date(moodMonthDate.getFullYear(),moodMonthDate.getMonth()+1,1);renderMoodCalendar();});
  $("moodChoices").addEventListener("click",event=>{
    const button=event.target.closest("button[data-emoji]");if(!button)return;
-   const record={date:selectedMoodDate,emoji:button.dataset.emoji,label:button.dataset.label};
+   const previous=moodRecords.find(r=>r.date===selectedMoodDate);\n   const record={date:selectedMoodDate,emoji:button.dataset.emoji,label:button.dataset.label,note:previous?.note||""};
    const index=moodRecords.findIndex(r=>r.date===selectedMoodDate);
    if(index>=0)moodRecords[index]=record;else moodRecords.push(record);
    moodRecords.sort((a,b)=>a.date.localeCompare(b.date));
    saveAll();renderMoodCalendar();updateMoodStatus();
+ });
+ $("saveMoodNote").addEventListener("click",()=>{
+   const note=$("moodNote").value.trim();
+   let record=moodRecords.find(r=>r.date===selectedMoodDate);
+   if(!record){
+     if(!note){$("moodStatus").textContent="文章を入力してから保存してね。";return;}
+     record={date:selectedMoodDate,emoji:"📝",label:"メモ",note};
+     moodRecords.push(record);
+   }else{
+     record.note=note;
+     if(!record.emoji){record.emoji="📝";record.label="メモ";}
+   }
+   moodRecords.sort((a,b)=>a.date.localeCompare(b.date));
+   saveAll();renderMoodCalendar();updateMoodStatus();
+   $("moodStatus").textContent=selectedMoodDate+"：文章を保存しました。";
+ });
+ $("moodNote").addEventListener("input",()=>{
+   // 入力中の文章も保存し、画面を閉じても失われにくくする。
+   const note=$("moodNote").value;
+   const record=moodRecords.find(r=>r.date===selectedMoodDate);
+   if(record){record.note=note;saveAll();}
  });
  $("deleteMood").addEventListener("click",()=>{
    const before=moodRecords.length;moodRecords=moodRecords.filter(r=>r.date!==selectedMoodDate);
@@ -708,7 +735,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.4.6";
+  const current = "1.4.7";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
