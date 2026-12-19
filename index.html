@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.4.8">
+<meta name="app-version" content="1.4.9">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -98,6 +98,14 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 @keyframes ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(9);opacity:0}}
 @keyframes particle{0%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2);opacity:0}}
 @media(max-width:480px){body{padding:8px}.top h1{font-size:19px}.message{font-size:22px}.sticker-grid{gap:6px;padding:7px}.sticker{min-height:55px}.sticker .label{font-size:10px}}
+
+.quick-replies,.picture-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.quick-replies button,.picture-card{background:#eef4ff;color:#243044;border:1px solid #d5e2f5;min-height:48px}
+.picture-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}
+.picture-card span{font-size:27px}
+.voice-controls{display:flex;flex-wrap:wrap;gap:8px}
+.voice-controls button{background:#e8efff;color:#174ea6}
+.voice-status{font-size:13px;color:#526078;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.effect-center,.effect-ring,.effect-particle{animation-duration:.01ms}}
 </style>
 </head>
@@ -114,7 +122,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.4.8</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.4.9</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -184,6 +192,46 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
       <button class="clear" id="deleteMood" type="button">選択した日の記録を削除</button>
     </div>
   </section>
+
+  <section class="feature-panel" aria-labelledby="quickHeading">
+    <h2 id="quickHeading">⑦ ワンタッチ返信</h2>
+    <p class="feature-help">ボタンを押すだけで、よく使う返事を表示できるよ。</p>
+    <div class="quick-replies" id="quickReplies">
+      <button type="button" data-message="はい">はい</button>
+      <button type="button" data-message="いいえ">いいえ</button>
+      <button type="button" data-message="ありがとう">ありがとう</button>
+      <button type="button" data-message="少し待ってください">少し待って</button>
+      <button type="button" data-message="今は話すことが難しいです">今は話せません</button>
+      <button type="button" data-message="文字で伝えたいです">文字で伝えたい</button>
+      <button type="button" data-message="手伝ってください">手伝って</button>
+      <button type="button" data-message="大丈夫です">大丈夫</button>
+    </div>
+  </section>
+  <section class="feature-panel" aria-labelledby="pictureHeading">
+    <h2 id="pictureHeading">⑧ 絵カード</h2>
+    <p class="feature-help">絵を押すと、その気持ちや希望をメッセージにできるよ。</p>
+    <div class="picture-cards" id="pictureCards">
+      <button class="picture-card" type="button" data-message="うれしいです"><span>😊</span>うれしい</button>
+      <button class="picture-card" type="button" data-message="悲しいです"><span>😢</span>悲しい</button>
+      <button class="picture-card" type="button" data-message="不安です"><span>😟</span>不安</button>
+      <button class="picture-card" type="button" data-message="少し休憩したいです"><span>☕</span>休憩したい</button>
+      <button class="picture-card" type="button" data-message="水を飲みたいです"><span>🥤</span>水を飲みたい</button>
+      <button class="picture-card" type="button" data-message="トイレに行きたいです"><span>🚻</span>トイレ</button>
+      <button class="picture-card" type="button" data-message="手伝ってください"><span>🆘</span>手伝って</button>
+      <button class="picture-card" type="button" data-message="少し待ってください"><span>✋</span>待って</button>
+    </div>
+  </section>
+  <section class="feature-panel" aria-labelledby="recordHeading">
+    <h2 id="recordHeading">⑨ 自分の声を録音</h2>
+    <p class="feature-help">マイクの使用を許可すると、自分の声を録音して再生できるよ。録音はこの画面の中だけで使い、サーバーには送信しないよ。</p>
+    <div class="voice-controls">
+      <button id="recordVoice" type="button">● 録音開始</button>
+      <button id="stopVoice" type="button" disabled>■ 録音停止</button>
+      <button id="playVoice" type="button" disabled>▶ 録音を再生</button>
+      <button id="deleteVoice" type="button" disabled>録音を消す</button>
+    </div>
+    <div class="voice-status" id="voiceStatus" aria-live="polite">まだ録音されていません。</div>
+  </section>
   <button class="show" id="fullScreenButton" style="width:100%">全画面で相手に見せる</button>
     </section>
     <section class="sticker-panel">
@@ -204,7 +252,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.4.8";
+ const APP_VERSION = "1.4.9";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -362,6 +410,65 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    if(typingEnabled){typeMessage(output,v);}else{output.textContent=v;}
    saveAll();renderHistory();return true;
  }
+
+ // ワンタッチ返信・絵カード：押した文章を入力欄と表示欄に反映する。
+ function useQuickMessage(value){
+   input.value=value;
+   display();
+   input.focus();
+ }
+ ["quickReplies","pictureCards"].forEach(id=>{
+   const panel=$(id);
+   if(panel) panel.addEventListener("click",event=>{
+     const button=event.target.closest("button[data-message]");
+     if(button) useQuickMessage(button.dataset.message);
+   });
+ });
+ // マイク録音は端末内だけで扱い、外部送信しない。
+ let voiceRecorder=null, voiceStream=null, voiceChunks=[], voiceUrl=null;
+ const recordButton=$("recordVoice"), stopButton=$("stopVoice"), playButton=$("playVoice"), deleteButton=$("deleteVoice"), voiceStatus=$("voiceStatus");
+ function releaseVoiceStream(){
+   if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null;}
+ }
+ recordButton.addEventListener("click",async()=>{
+   if(!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder==="undefined"){
+     voiceStatus.textContent="このブラウザでは録音に対応していません。";return;
+   }
+   try{
+     voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+     voiceChunks=[];
+     voiceRecorder=new MediaRecorder(voiceStream);
+     voiceRecorder.addEventListener("dataavailable",event=>{if(event.data.size)voiceChunks.push(event.data);});
+     voiceRecorder.addEventListener("stop",()=>{
+       const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||"audio/webm"});
+       if(voiceUrl) URL.revokeObjectURL(voiceUrl);
+       voiceUrl=URL.createObjectURL(blob);
+       playButton.disabled=false;deleteButton.disabled=false;
+       voiceStatus.textContent="録音できました。再生ボタンで確認できるよ。";
+       releaseVoiceStream();
+     },{once:true});
+     voiceRecorder.start();
+     recordButton.disabled=true;stopButton.disabled=false;
+     voiceStatus.textContent="録音中…話し終わったら「録音停止」を押してね。";
+   }catch(error){
+     releaseVoiceStream();
+     voiceStatus.textContent="マイクを使えませんでした。ブラウザのマイク許可を確認してね。";
+   }
+ });
+ stopButton.addEventListener("click",()=>{
+   if(voiceRecorder && voiceRecorder.state!=="inactive"){
+     voiceRecorder.stop();stopButton.disabled=true;recordButton.disabled=false;
+   }
+ });
+ playButton.addEventListener("click",()=>{
+   if(voiceUrl){const audio=new Audio(voiceUrl);audio.play().catch(()=>{voiceStatus.textContent="再生できませんでした。";});}
+ });
+ deleteButton.addEventListener("click",()=>{
+   if(voiceUrl) URL.revokeObjectURL(voiceUrl);
+   voiceUrl=null;voiceChunks=[];playButton.disabled=true;deleteButton.disabled=true;
+   voiceStatus.textContent="録音を消しました。";
+ });
+ window.addEventListener("beforeunload",releaseVoiceStream);
  function typeMessage(target,value){
    target.classList.add("typing-cursor");target.textContent="";
    let i=0;const step=()=>{if(i>=value.length){target.classList.remove("typing-cursor");return;}target.textContent+=value.charAt(i++);setTimeout(step,Math.min(65,Math.max(18,4200/Math.max(value.length,1))));};step();
@@ -736,7 +843,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.4.8";
+  const current = "1.4.9";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
