@@ -1,8 +1,8 @@
 {
-  "version": "1.4.7",
+  "version": "1.4.8",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "今日の気持ち記録に文章を書いて保存できる機能を追加",
-    "日付ごとに気持ちと文章を一緒に振り返れるように改善"
+    "標準スタンプとカレンダーが表示されない不具合を修正",
+    "今日の気持ち記録に文章を書いて保存できる機能を追加"
   ]
 }
