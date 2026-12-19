@@ -363,10 +363,12 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    const t=themes[currentTheme]||themes.default;
    document.body.style.background=t[0];document.body.style.color=t[1];output.style.background=t[2];output.style.color=t[1];
    const night=currentTheme==="night";
-   fullScreen.style.background=night?"#202943":"#ffffff";
-   fullScreen.style.color=night?"#f1f5ff":"#243044";
-   fullScreen.style.setProperty("--fullscreen-button-bg",night?"#465575":"#e8efff");
-   fullScreen.style.setProperty("--fullscreen-button-text",night?"#ffffff":"#174ea6");
+   if(fullScreen){
+     fullScreen.style.background=night?"#202943":"#ffffff";
+     fullScreen.style.color=night?"#f1f5ff":"#243044";
+     fullScreen.style.setProperty("--fullscreen-button-bg",night?"#465575":"#e8efff");
+     fullScreen.style.setProperty("--fullscreen-button-text",night?"#ffffff":"#174ea6");
+   }
    document.documentElement.style.setProperty("--notice-bg","#fff7d6");
    document.documentElement.style.setProperty("--notice-border","#f2c94c");
    document.documentElement.style.setProperty("--notice-text","#493800");
