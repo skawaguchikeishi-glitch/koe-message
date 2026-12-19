@@ -1,8 +1,8 @@
 {
-  "version": "1.5.0",
+  "version": "1.5.1",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "お知らせ履歴を横一列のコンパクト表示に変更",
-    "お知らせの文章を短く表示し、横にスクロールして確認できるように改善"
+    "絵カード機能を削除",
+    "ワンタッチ返信・スタンプ・メッセージの役割を整理"
   ]
 }
