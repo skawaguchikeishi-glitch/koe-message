@@ -1,8 +1,8 @@
 {
-  "version": "1.5.1",
+  "version": "1.5.2",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "絵カード機能を削除",
-    "ワンタッチ返信・スタンプ・メッセージの役割を整理"
+    "メッセージカード機能を削除",
+    "全画面表示と文字サイズ変更を復活"
   ]
 }
