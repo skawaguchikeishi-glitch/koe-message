@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.5.4">
+<meta name="app-version" content="1.5.5">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -57,7 +57,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .sticker{background:white;border:1px solid #e1e8f2;border-radius:13px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:65px;width:100%;transition:transform .15s,box-shadow .15s}
 .sticker .emoji{font-size:var(--sticker-size,30px);line-height:1.1}.sticker .label{font-size:11px;color:#526078;overflow-wrap:anywhere;text-align:center}
 .sticker:active{transform:scale(.96)}
-.sticker-actions{display:flex;gap:4px}.sticker-actions button{flex:1;padding:5px 2px;font-size:11px;background:#fff;border:1px solid #dce3ed;color:#526078}
+.sticker-menu-toggle{align-self:flex-end;background:transparent;color:#64748b;border:0;padding:1px 7px;font-size:17px;line-height:1.2;min-height:22px}.sticker-actions{display:flex;gap:4px;margin-top:2px}.sticker-actions[hidden]{display:none}.sticker-actions button{flex:1;padding:5px 2px;font-size:11px;background:#fff;border:1px solid #dce3ed;color:#526078}
 .sticker-settings{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;padding:12px;background:#f7f9fc;border:1px solid #dce3ed;border-radius:12px}
 .sticker-settings label{display:flex;align-items:center;gap:6px;font-size:13px}
 .sticker-settings input[type=range]{width:105px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.4</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.5</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -247,7 +247,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.5.4";
+ const APP_VERSION = "1.5.5";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -666,7 +666,9 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      const e=document.createElement("span");e.className="emoji";e.textContent=emoji;
      const t=document.createElement("span");t.className="label";t.textContent=label;
      b.append(e,t);b.addEventListener("click",()=>playEffect(emoji,label));
-     const actions=document.createElement("div");actions.className="sticker-actions";
+     const menu=document.createElement("button");menu.type="button";menu.className="sticker-menu-toggle";menu.textContent="⋯";menu.title="スタンプの編集・削除";menu.setAttribute("aria-expanded","false");
+     const actions=document.createElement("div");actions.className="sticker-actions";actions.hidden=true;
+     menu.addEventListener("click",()=>{actions.hidden=!actions.hidden;menu.setAttribute("aria-expanded",String(!actions.hidden));});
      const edit=document.createElement("button");edit.type="button";edit.textContent="文字変更";
      edit.addEventListener("click",()=>{
        const next=prompt("スタンプに表示する文字を入力してね。",label);
@@ -679,7 +681,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
        if(!confirm("「"+label+"」スタンプを削除する？"))return;
        stickers.splice(index,1);saveAll();renderStickers();
      });
-     actions.append(edit,remove);card.append(b,actions);grid.append(card);
+     actions.append(edit,remove);card.append(b,menu,actions);grid.append(card);
    });
    applyStickerLayout();
  }
@@ -798,7 +800,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.5.4";
+  const current = "1.5.5";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
