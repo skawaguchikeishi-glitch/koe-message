@@ -1,7 +1,7 @@
 {
-  "version": "1.6.1",
+  "version": "1.6.2",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "手書き入力に日本語の文字認識機能を追加。手書きした内容をテキストに変換して入力欄へ反映"
+    "手書き文字の認識処理を改善。画像を拡大・補正し、3種類の認識方法を試して結果を選ぶように変更"
   ]
 }
