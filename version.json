@@ -1,8 +1,7 @@
 {
-  "version": "1.6.0",
+  "version": "1.6.1",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "アプリ全体の使い方ガイドを削除",
-    "指・マウス・ペンで直接書ける手書き入力を追加。取り消し・消去・表示・全画面表示に対応"
+    "手書き入力に日本語の文字認識機能を追加。手書きした内容をテキストに変換して入力欄へ反映"
   ]
 }
