@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.5.9">
+<meta name="app-version" content="1.6.0">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -21,6 +21,13 @@ h1{font-size:22px;margin:0}.plus{background:#dceafe;color:#174ea6;font-size:25px
 @media(max-width:900px){.workspace-layout{grid-template-columns:minmax(170px,220px) minmax(0,1fr)}.sticker-panel{grid-column:1 / -1}.sticker-grid{grid-template-columns:repeat(var(--sticker-columns,4),minmax(0,1fr))}}
 @media(max-width:640px){.workspace-layout{grid-template-columns:minmax(0,1fr);gap:22px}.phrase-panel{order:1}.composer-panel{order:2}.sticker-panel{order:3}}
 textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px solid #d5deeb;border-radius:14px;resize:vertical;background:white}
+.handwriting-panel{margin:14px 0;padding:12px;background:#f8fbff;border:1px solid #dce3ed;border-radius:14px}
+#handwritingCanvas{display:block;width:100%;height:210px;background:#fff;border:2px dashed #b9c8dc;border-radius:10px;touch-action:none;cursor:crosshair}
+.handwriting-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.handwriting-actions button{background:#e8efff;color:#174ea6;padding:9px 12px;font-size:14px}
+#showHandwriting{background:#2563eb;color:#fff;font-weight:700}
+.message .handwriting-image{display:block;max-width:100%;max-height:55vh;object-fit:contain;margin:auto}
+.full-message .handwriting-image{max-width:100%;max-height:75vh;object-fit:contain}
 .buttons{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 20px}
 .show{background:#2563eb;color:white}.speak{background:#d9f3e5;color:#17633b}.clear{background:#e5e7eb;color:#222}
 .message{background:white;border:2px solid #dce3ed;border-radius:16px;padding:22px;min-height:90px;font-size:25px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
@@ -127,7 +134,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.9</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.6.0</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -141,33 +148,6 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <p>声に出さなくても大丈夫。文字やスタンプを使って、<br>少しずつ気持ちを伝えていこう。</p>
 </section>
 <main class="main">
-  <section class="feature-panel" id="howToUse">
-    <details>
-      <summary style="cursor:pointer;font-size:18px;font-weight:700;color:#174ea6">📖 アプリ全体の使い方を見る（ここを押して開く）</summary>
-      <div style="line-height:1.8;font-size:14px;margin-top:12px">
-        <h3>1．メッセージを書く・伝える</h3>
-        <p>中央の入力欄に伝えたい言葉を書くよ。「画面に表示」を押すと下の表示欄に出るよ。「🔊 声に出す」を押すと、入力した文章を読み上げるよ。「声を選ぶ」から使いたい声を選べるよ。「クリア」で入力と表示を消せるよ。</p>
-        <h3>2．よく使う言葉</h3>
-        <p>左側の言葉を押すと、その文章が入力されて画面に表示されるよ。新しい言葉を追加したいときは、中央に文章を書いて右上の「＋」を押してね。ごみ箱ボタンで不要な言葉を削除できるよ。</p>
-        <h3>3．気持ちスタンプ</h3>
-        <p>スタンプを1回タップすると選択できるよ。ダブルタップするとエフェクトが出るよ。文字を変えたり削除したりするときは、スタンプを1回タップして選んでから「文字変更」または「削除」を押してね。「絵文字」と「表示する文字」を入力して「＋スタンプ追加」で自分のスタンプも作れるよ。スライダーでスタンプの大きさや1列の個数を変えられるよ。</p>
-        <h3>4．全画面で見せる</h3>
-        <p>文章を入力して「全画面で相手に見せる」を押すと、相手に見せやすい大きな表示になるよ。「A−」「A＋」で文字の大きさを調整し、「戻る」で通常画面に戻れるよ。</p>
-        <h3>5．ワンタッチ返信</h3>
-        <p>「ワンタッチ返信」のボタンを押すだけで、用意された返事をすぐに表示できるよ。</p>
-        <h3>6．今日の気持ち記録・カレンダー</h3>
-        <p>カレンダーの日付を選び、気持ちのボタンを押すと記録できるよ。左右の矢印で月を移動できるよ。文章も残したいときは下の入力欄に書いて「文章を保存」を押してね。「選択した日の記録を削除」でその日の記録を消せるよ。</p>
-        <h3>7．自分の声を録音</h3>
-        <p>「録音開始」を押してマイクの使用を許可すると録音できるよ。「録音停止」で止め、「録音を再生」で聞けるよ。不要になった録音は「録音を消す」で削除できるよ。録音はこのブラウザ内で扱われ、サーバーには送信されないよ。</p>
-        <h3>8．テーマ・エフェクト・効果音</h3>
-        <p>「テーマ」から標準・空・海・夜空・桜を選べるよ。「エフェクト」からキラキラ・ハート・花・星を選べるよ。「文字演出」で文字の表示演出を切り替えられるよ。スタンプ欄の「効果音 ON／OFF」で効果音を切り替えられるよ。</p>
-        <h3>9．履歴・お知らせ</h3>
-        <p>「メッセージ履歴」から以前に表示した文章を確認できるよ。「お知らせ履歴」にはアプリの更新情報が表示されるよ。</p>
-        <h3>10．アプリの更新と保存</h3>
-        <p>新しいバージョンがあると更新ボタンが表示されるよ。自分で「アプリを更新」を押すと更新できるよ。入力した言葉や設定などは、基本的に使っているブラウザに保存されるよ。同じブラウザで使ってね。</p>
-      </div>
-    </details>
-  </section>
   <div class="workspace-layout">
     <section class="phrase-panel">
       <div class="section-title"><h2>よく使う言葉</h2><span class="help">＋で入力中の言葉を追加</span></div>
@@ -175,6 +155,15 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
     </section>
     <section class="composer-panel">
   <textarea id="messageInput" placeholder="ここに伝えたい言葉を書いてね"></textarea>
+  <section class="handwriting-panel" aria-label="手書き入力">
+    <div class="section-title"><h2>✍️ 手書き入力</h2><span class="help">指やマウスで書けるよ</span></div>
+    <canvas id="handwritingCanvas" aria-label="ここに指やマウスで文字を書いてください"></canvas>
+    <div class="handwriting-actions">
+      <button type="button" id="undoHandwriting">↶ 1つ戻す</button>
+      <button type="button" id="clearHandwriting">消す</button>
+      <button type="button" id="showHandwriting">手書きを表示</button>
+    </div>
+  </section>
   <div class="buttons">
     <button class="show" id="displayMessage">画面に表示</button>
     <button class="speak" id="speakMessage">🔊 声に出す</button>
@@ -282,7 +271,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.5.9";
+ const APP_VERSION = "1.6.0";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -434,6 +423,55 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  function saveAll(){
    try{localStorage.setItem(storageKey,JSON.stringify({phrases,input:input.value,output:output.textContent,history:historyItems,announcements:announcementHistory,theme:currentTheme,effectStyle,typingEnabled,stickers,stickerSize,stickerColumns,moodRecords}));}catch(e){}
  }
+ // 手書きキャンバス：マウス・タッチ・ペン入力に対応。
+ const handwritingCanvas=$("handwritingCanvas");
+ const handwritingContext=handwritingCanvas.getContext("2d");
+ let handwritingStrokes=[],activeStroke=null;
+ function resizeHandwritingCanvas(){
+   const rect=handwritingCanvas.getBoundingClientRect(),ratio=Math.max(1,window.devicePixelRatio||1);
+   const snapshot=handwritingStrokes.slice();
+   handwritingCanvas.width=Math.round(rect.width*ratio);
+   handwritingCanvas.height=Math.round(rect.height*ratio);
+   handwritingContext.setTransform(ratio,0,0,ratio,0,0);
+   handwritingContext.lineCap="round";handwritingContext.lineJoin="round";
+   handwritingStrokes=snapshot;redrawHandwriting();
+ }
+ function redrawHandwriting(){
+   const rect=handwritingCanvas.getBoundingClientRect();
+   handwritingContext.clearRect(0,0,rect.width,rect.height);
+   handwritingContext.strokeStyle="#172033";handwritingContext.lineWidth=3.2;
+   handwritingStrokes.forEach(stroke=>{
+     if(!stroke.length)return;
+     handwritingContext.beginPath();handwritingContext.moveTo(stroke[0].x,stroke[0].y);
+     stroke.slice(1).forEach(point=>handwritingContext.lineTo(point.x,point.y));
+     if(stroke.length===1){handwritingContext.lineTo(stroke[0].x+0.1,stroke[0].y+0.1);}
+     handwritingContext.stroke();
+   });
+ }
+ function handwritingPoint(event){
+   const rect=handwritingCanvas.getBoundingClientRect();
+   return {x:event.clientX-rect.left,y:event.clientY-rect.top};
+ }
+ handwritingCanvas.addEventListener("pointerdown",event=>{
+   event.preventDefault();handwritingCanvas.setPointerCapture(event.pointerId);
+   activeStroke=[handwritingPoint(event)];handwritingStrokes.push(activeStroke);redrawHandwriting();
+ });
+ handwritingCanvas.addEventListener("pointermove",event=>{
+   if(!activeStroke)return;event.preventDefault();activeStroke.push(handwritingPoint(event));redrawHandwriting();
+ });
+ function endHandwriting(){activeStroke=null;}
+ handwritingCanvas.addEventListener("pointerup",endHandwriting);
+ handwritingCanvas.addEventListener("pointercancel",endHandwriting);
+ $("undoHandwriting").addEventListener("click",()=>{handwritingStrokes.pop();activeStroke=null;redrawHandwriting();});
+ $("clearHandwriting").addEventListener("click",()=>{handwritingStrokes=[];activeStroke=null;redrawHandwriting();});
+ $("showHandwriting").addEventListener("click",()=>{
+   if(!handwritingStrokes.length){alert("先に手書きスペースに文字を書いてね。");return;}
+   output.replaceChildren();
+   const image=document.createElement("img");image.className="handwriting-image";
+   image.alt="手書きメッセージ";image.src=handwritingCanvas.toDataURL("image/png");output.append(image);
+ });
+ requestAnimationFrame(resizeHandwritingCanvas);
+ window.addEventListener("resize",resizeHandwritingCanvas);
  function display(){
    const v=input.value.trim();if(!v)return false;
    if(!historyItems.includes(v)){historyItems.unshift(v);historyItems=historyItems.slice(0,12);}
@@ -828,13 +866,16 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    }
    speechSynthesis.speak(u);
  });
- $("clearMessage").addEventListener("click",()=>{input.value="";output.textContent="ここにメッセージが表示されます";saveAll();});
+ $("clearMessage").addEventListener("click",()=>{input.value="";output.textContent="ここにメッセージが表示されます";handwritingStrokes=[];activeStroke=null;redrawHandwriting();saveAll();});
  // 全画面用の要素がHTMLに存在するときだけ操作を登録する。
  // 要素が欠けていても、定型文・スタンプなど通常画面の初期化を止めない。
  if(fullScreen && fullMessage && $("backButton")){
    $("fullScreenButton").addEventListener("click",()=>{
      if(!display()){alert("先にメッセージを入力してね。");return;}
-     fullMessage.textContent=input.value.trim();fontSize=42;fullMessage.style.fontSize=fontSize+"px";fullScreen.style.display="flex";
+     fullMessage.replaceChildren();
+     if(handwritingStrokes.length){const image=document.createElement("img");image.className="handwriting-image";image.alt="手書きメッセージ";image.src=handwritingCanvas.toDataURL("image/png");fullMessage.append(image);}
+     else fullMessage.textContent=input.value.trim();
+     fontSize=42;fullMessage.style.fontSize=fontSize+"px";fullScreen.style.display="flex";
    });
    $("backButton").addEventListener("click",()=>fullScreen.style.display="none");
    if($("smallerText")) $("smallerText").addEventListener("click",()=>{fontSize=Math.max(16,fontSize-4);fullMessage.style.fontSize=fontSize+"px";});
@@ -858,7 +899,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.5.9";
+  const current = "1.6.0";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
