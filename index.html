@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.5.8">
+<meta name="app-version" content="1.5.9">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.8</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.9</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -141,6 +141,33 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <p>声に出さなくても大丈夫。文字やスタンプを使って、<br>少しずつ気持ちを伝えていこう。</p>
 </section>
 <main class="main">
+  <section class="feature-panel" id="howToUse">
+    <details>
+      <summary style="cursor:pointer;font-size:18px;font-weight:700;color:#174ea6">📖 アプリ全体の使い方を見る（ここを押して開く）</summary>
+      <div style="line-height:1.8;font-size:14px;margin-top:12px">
+        <h3>1．メッセージを書く・伝える</h3>
+        <p>中央の入力欄に伝えたい言葉を書くよ。「画面に表示」を押すと下の表示欄に出るよ。「🔊 声に出す」を押すと、入力した文章を読み上げるよ。「声を選ぶ」から使いたい声を選べるよ。「クリア」で入力と表示を消せるよ。</p>
+        <h3>2．よく使う言葉</h3>
+        <p>左側の言葉を押すと、その文章が入力されて画面に表示されるよ。新しい言葉を追加したいときは、中央に文章を書いて右上の「＋」を押してね。ごみ箱ボタンで不要な言葉を削除できるよ。</p>
+        <h3>3．気持ちスタンプ</h3>
+        <p>スタンプを1回タップすると選択できるよ。ダブルタップするとエフェクトが出るよ。文字を変えたり削除したりするときは、スタンプを1回タップして選んでから「文字変更」または「削除」を押してね。「絵文字」と「表示する文字」を入力して「＋スタンプ追加」で自分のスタンプも作れるよ。スライダーでスタンプの大きさや1列の個数を変えられるよ。</p>
+        <h3>4．全画面で見せる</h3>
+        <p>文章を入力して「全画面で相手に見せる」を押すと、相手に見せやすい大きな表示になるよ。「A−」「A＋」で文字の大きさを調整し、「戻る」で通常画面に戻れるよ。</p>
+        <h3>5．ワンタッチ返信</h3>
+        <p>「ワンタッチ返信」のボタンを押すだけで、用意された返事をすぐに表示できるよ。</p>
+        <h3>6．今日の気持ち記録・カレンダー</h3>
+        <p>カレンダーの日付を選び、気持ちのボタンを押すと記録できるよ。左右の矢印で月を移動できるよ。文章も残したいときは下の入力欄に書いて「文章を保存」を押してね。「選択した日の記録を削除」でその日の記録を消せるよ。</p>
+        <h3>7．自分の声を録音</h3>
+        <p>「録音開始」を押してマイクの使用を許可すると録音できるよ。「録音停止」で止め、「録音を再生」で聞けるよ。不要になった録音は「録音を消す」で削除できるよ。録音はこのブラウザ内で扱われ、サーバーには送信されないよ。</p>
+        <h3>8．テーマ・エフェクト・効果音</h3>
+        <p>「テーマ」から標準・空・海・夜空・桜を選べるよ。「エフェクト」からキラキラ・ハート・花・星を選べるよ。「文字演出」で文字の表示演出を切り替えられるよ。スタンプ欄の「効果音 ON／OFF」で効果音を切り替えられるよ。</p>
+        <h3>9．履歴・お知らせ</h3>
+        <p>「メッセージ履歴」から以前に表示した文章を確認できるよ。「お知らせ履歴」にはアプリの更新情報が表示されるよ。</p>
+        <h3>10．アプリの更新と保存</h3>
+        <p>新しいバージョンがあると更新ボタンが表示されるよ。自分で「アプリを更新」を押すと更新できるよ。入力した言葉や設定などは、基本的に使っているブラウザに保存されるよ。同じブラウザで使ってね。</p>
+      </div>
+    </details>
+  </section>
   <div class="workspace-layout">
     <section class="phrase-panel">
       <div class="section-title"><h2>よく使う言葉</h2><span class="help">＋で入力中の言葉を追加</span></div>
@@ -255,7 +282,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.5.8";
+ const APP_VERSION = "1.5.9";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -831,7 +858,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.5.8";
+  const current = "1.5.9";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
