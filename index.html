@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.5.7">
+<meta name="app-version" content="1.5.8">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.7</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.8</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -221,6 +221,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
     </section>
     <section class="sticker-panel">
       <div class="section-title"><h2>気持ちスタンプ</h2><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 効果音 ON</button></div>
+      <p class="feature-help">【使い方】スタンプを1回タップすると選択、ダブルタップするとエフェクトが出るよ。文字を変えたり削除したりするときは、1回タップで選択してから下のボタンを押してね。</p>
       <div class="sticker-settings">
         <label>スタンプの大きさ <input id="stickerSize" type="range" min="20" max="52" step="2" value="30"><span id="stickerSizeValue">30px</span></label>
         <label>1列の個数 <input id="stickerColumns" type="range" min="1" max="6" step="1" value="4"><span id="stickerColumnsValue">4個</span></label>
@@ -254,7 +255,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.5.7";
+ const APP_VERSION = "1.5.8";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -830,7 +831,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.5.7";
+  const current = "1.5.8";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
