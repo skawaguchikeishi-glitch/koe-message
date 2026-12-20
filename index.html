@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.5.5">
+<meta name="app-version" content="1.5.6">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -57,7 +57,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .sticker{background:white;border:1px solid #e1e8f2;border-radius:13px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:65px;width:100%;transition:transform .15s,box-shadow .15s}
 .sticker .emoji{font-size:var(--sticker-size,30px);line-height:1.1}.sticker .label{font-size:11px;color:#526078;overflow-wrap:anywhere;text-align:center}
 .sticker:active{transform:scale(.96)}
-.sticker-menu-toggle{align-self:flex-end;background:transparent;color:#64748b;border:0;padding:1px 7px;font-size:17px;line-height:1.2;min-height:22px}.sticker-actions{display:flex;gap:4px;margin-top:2px}.sticker-actions[hidden]{display:none}.sticker-actions button{flex:1;padding:5px 2px;font-size:11px;background:#fff;border:1px solid #dce3ed;color:#526078}
+.sticker.selected{outline:3px solid #2563eb;box-shadow:0 0 0 3px #bfdbfe}.sticker-selection{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin-top:10px;padding:10px 12px;background:#f7f9fc;border:1px solid #dce3ed;border-radius:12px;font-size:13px;color:#526078}.sticker-selection-actions{display:flex;gap:7px}.sticker-selection-actions button{padding:8px 12px;font-size:13px;background:#fff;border:1px solid #cbd5e1;color:#334155}.sticker-selection-actions button:disabled{opacity:.45;cursor:not-allowed}
 .sticker-settings{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;padding:12px;background:#f7f9fc;border:1px solid #dce3ed;border-radius:12px}
 .sticker-settings label{display:flex;align-items:center;gap:6px;font-size:13px}
 .sticker-settings input[type=range]{width:105px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.5</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.5.6</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -231,6 +231,13 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
         <button class="show" id="addSticker" type="button">＋スタンプ追加</button>
       </div>
       <div class="sticker-grid" id="stickerGrid"></div>
+      <div class="sticker-selection" id="stickerSelection">
+        <span id="stickerSelectionLabel" aria-live="polite">スタンプを選択してね</span>
+        <div class="sticker-selection-actions">
+          <button id="editSelectedSticker" type="button" disabled>文字変更</button>
+          <button id="deleteSelectedSticker" type="button" disabled>削除</button>
+        </div>
+      </div>
     </section>
   </div>
   <section class="fullscreen" id="fullScreen" aria-label="全画面メッセージ">
@@ -247,7 +254,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.5.5";
+ const APP_VERSION = "1.5.6";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -656,35 +663,55 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    $("stickerColumns").value=String(stickerColumns);
    $("stickerColumnsValue").textContent=stickerColumns+"個";
  }
+ let selectedStickerIndex=null;
+ function updateStickerSelection(){
+   const label=$("stickerSelectionLabel");
+   const edit=$("editSelectedSticker"),remove=$("deleteSelectedSticker");
+   const selected=selectedStickerIndex===null?null:stickers[selectedStickerIndex];
+   if(!selected){
+     selectedStickerIndex=null;
+     label.textContent="スタンプを選択してね";
+     edit.disabled=true;remove.disabled=true;
+   }else{
+     label.textContent="選択中："+selected[0]+" "+selected[1];
+     edit.disabled=false;remove.disabled=false;
+   }
+ }
  function renderStickers(){
    // 描画のたびに標準スタンプの不足分を補い、保存データの欠落で空にならないようにする。
    standardStickers.forEach(item=>{if(!stickers.some(saved=>saved[0]===item[0]&&saved[1]===item[1]))stickers.push(item.slice());});
    const grid=$("stickerGrid");grid.replaceChildren();
+   if(selectedStickerIndex!==null&&!stickers[selectedStickerIndex])selectedStickerIndex=null;
    stickers.forEach(([emoji,label],index)=>{
      const card=document.createElement("div");card.className="sticker-card";
-     const b=document.createElement("button");b.className="sticker";b.type="button";
+     const b=document.createElement("button");b.className="sticker"+(selectedStickerIndex===index?" selected":"");b.type="button";
+     b.setAttribute("aria-pressed",String(selectedStickerIndex===index));
      const e=document.createElement("span");e.className="emoji";e.textContent=emoji;
      const t=document.createElement("span");t.className="label";t.textContent=label;
-     b.append(e,t);b.addEventListener("click",()=>playEffect(emoji,label));
-     const menu=document.createElement("button");menu.type="button";menu.className="sticker-menu-toggle";menu.textContent="⋯";menu.title="スタンプの編集・削除";menu.setAttribute("aria-expanded","false");
-     const actions=document.createElement("div");actions.className="sticker-actions";actions.hidden=true;
-     menu.addEventListener("click",()=>{actions.hidden=!actions.hidden;menu.setAttribute("aria-expanded",String(!actions.hidden));});
-     const edit=document.createElement("button");edit.type="button";edit.textContent="文字変更";
-     edit.addEventListener("click",()=>{
-       const next=prompt("スタンプに表示する文字を入力してね。",label);
-       if(next===null)return;
-       if(!next.trim()){alert("文字を入力してね。");return;}
-       stickers[index][1]=next.trim();saveAll();renderStickers();
+     b.append(e,t);b.addEventListener("click",()=>{
+       selectedStickerIndex=index;
+       renderStickers();
+       playEffect(emoji,label);
      });
-     const remove=document.createElement("button");remove.type="button";remove.textContent="削除";
-     remove.addEventListener("click",()=>{
-       if(!confirm("「"+label+"」スタンプを削除する？"))return;
-       stickers.splice(index,1);saveAll();renderStickers();
-     });
-     actions.append(edit,remove);card.append(b,menu,actions);grid.append(card);
+     card.append(b);grid.append(card);
    });
+   updateStickerSelection();
    applyStickerLayout();
  }
+ $("editSelectedSticker").addEventListener("click",()=>{
+   if(selectedStickerIndex===null||!stickers[selectedStickerIndex])return;
+   const current=stickers[selectedStickerIndex][1];
+   const next=prompt("スタンプに表示する文字を入力してね。",current);
+   if(next===null)return;
+   if(!next.trim()){alert("文字を入力してね。");return;}
+   stickers[selectedStickerIndex][1]=next.trim();saveAll();renderStickers();
+ });
+ $("deleteSelectedSticker").addEventListener("click",()=>{
+   if(selectedStickerIndex===null||!stickers[selectedStickerIndex])return;
+   const label=stickers[selectedStickerIndex][1];
+   if(!confirm("「"+label+"」スタンプを削除する？"))return;
+   stickers.splice(selectedStickerIndex,1);selectedStickerIndex=null;saveAll();renderStickers();
+ });
  $("addSticker").addEventListener("click",()=>{
    const emoji=$("newStickerEmoji").value.trim(), label=$("newStickerLabel").value.trim();
    if(!emoji||!label){alert("絵文字と表示する文字を両方入力してね。");return;}
@@ -800,7 +827,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.5.5";
+  const current = "1.5.6";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
