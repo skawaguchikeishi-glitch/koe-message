@@ -1,7 +1,7 @@
 {
-  "version": "1.5.3",
+  "version": "1.5.4",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "標準スタンプが表示されない場合に、描画時にも不足分を補うよう修正"
+    "標準メッセージと標準スタンプが初回表示されない原因を修正"
   ]
 }
