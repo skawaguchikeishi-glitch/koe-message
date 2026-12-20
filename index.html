@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.6.0">
+<meta name="app-version" content="1.6.1">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -25,6 +25,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 #handwritingCanvas{display:block;width:100%;height:210px;background:#fff;border:2px dashed #b9c8dc;border-radius:10px;touch-action:none;cursor:crosshair}
 .handwriting-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .handwriting-actions button{background:#e8efff;color:#174ea6;padding:9px 12px;font-size:14px}
+#recognizeHandwriting{background:#d9f3e5;color:#17633b;font-weight:700}#recognizeHandwriting:disabled{opacity:.6;cursor:wait}
 #showHandwriting{background:#2563eb;color:#fff;font-weight:700}
 .message .handwriting-image{display:block;max-width:100%;max-height:55vh;object-fit:contain;margin:auto}
 .full-message .handwriting-image{max-width:100%;max-height:75vh;object-fit:contain}
@@ -134,7 +135,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.6.0</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.6.1</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -162,6 +163,8 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
       <button type="button" id="undoHandwriting">↶ 1つ戻す</button>
       <button type="button" id="clearHandwriting">消す</button>
       <button type="button" id="showHandwriting">手書きを表示</button>
+      <button type="button" id="recognizeHandwriting">🔤 文字に変換</button>
+      <span id="handwritingStatus" role="status" aria-live="polite" class="help"></span>
     </div>
   </section>
   <div class="buttons">
@@ -269,9 +272,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   </section>
   <p style="font-size:12px;color:#64748b;margin-top:18px">入力内容・定型文はこのブラウザに自動保存されます。</p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 (() => {
- const APP_VERSION = "1.6.0";
+ const APP_VERSION = "1.6.1";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -464,6 +468,23 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  handwritingCanvas.addEventListener("pointercancel",endHandwriting);
  $("undoHandwriting").addEventListener("click",()=>{handwritingStrokes.pop();activeStroke=null;redrawHandwriting();});
  $("clearHandwriting").addEventListener("click",()=>{handwritingStrokes=[];activeStroke=null;redrawHandwriting();});
+ $("recognizeHandwriting").addEventListener("click",async()=>{
+   const button=$("recognizeHandwriting"),status=$("handwritingStatus");
+   if(!handwritingStrokes.length){status.textContent="先に手書きしてね。";return;}
+   if(!window.Tesseract){status.textContent="文字認識ライブラリを読み込めません。通信を確認してね。";return;}
+   button.disabled=true;status.textContent="日本語を読み取っています…初回は少し時間がかかるよ。";
+   try{
+     const result=await window.Tesseract.recognize(handwritingCanvas,"jpn");
+     const recognized=(result.data.text||"").trim();
+     if(!recognized){status.textContent="文字を読み取れなかったよ。大きく、はっきり書いてもう一度試してね。";return;}
+     input.value=recognized;
+     input.dispatchEvent(new Event("input",{bubbles:true}));
+     status.textContent="変換できたよ。入力欄の文字を確認してね。";
+     input.focus();
+   }catch(error){
+     status.textContent="変換できなかったよ。通信状態を確認して、もう一度試してね。";
+   }finally{button.disabled=false;}
+ });
  $("showHandwriting").addEventListener("click",()=>{
    if(!handwritingStrokes.length){alert("先に手書きスペースに文字を書いてね。");return;}
    output.replaceChildren();
@@ -900,7 +921,7 @@ setTimeout(()=>{renderPhrases();renderStickers();},300);
 <script>
 /* 更新確認をアプリ本体の処理から独立させる */
 (() => {
-  const current = "1.6.0";
+  const current = "1.6.1";
   const manifestUrl = "https://skawaguchikeishi-glitch.github.io/koe-message/version.json";
   const check = async () => {
     const notice = document.getElementById("updateNotice");
