@@ -1,7 +1,7 @@
 {
-  "version": "1.5.8",
+  "version": "1.5.9",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "スタンプの使い方（1回タップ・ダブルタップ・文字変更・削除）を画面に追加"
+    "アプリ全体の使い方ガイドを追加。メッセージ、定型文、スタンプ、全画面、カレンダー、録音、設定、履歴、更新方法を説明"
   ]
 }
