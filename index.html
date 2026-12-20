@@ -871,7 +871,8 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  // 要素が欠けていても、定型文・スタンプなど通常画面の初期化を止めない。
  if(fullScreen && fullMessage && $("backButton")){
    $("fullScreenButton").addEventListener("click",()=>{
-     if(!display()){alert("先にメッセージを入力してね。");return;}
+     if(!input.value.trim()&&!handwritingStrokes.length){alert("先に文字を入力するか、手書きしてね。");return;}
+     if(input.value.trim())display();
      fullMessage.replaceChildren();
      if(handwritingStrokes.length){const image=document.createElement("img");image.className="handwriting-image";image.alt="手書きメッセージ";image.src=handwritingCanvas.toDataURL("image/png");fullMessage.append(image);}
      else fullMessage.textContent=input.value.trim();
