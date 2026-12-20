@@ -1,7 +1,7 @@
 {
-  "version": "1.5.6",
+  "version": "1.5.7",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "スタンプを選択してから、共通の「文字変更」「削除」ボタンで操作できるように変更"
+    "スタンプは1回タップで選択、ダブルタップでエフェクト表示するように変更"
   ]
 }
