@@ -1,7 +1,8 @@
 {
-  "version": "1.6.3",
+  "version": "1.6.4",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "手書き入力・文字認識機能を削除し、文字入力を中心とした画面に整理"
+    "更新ボタンが消えない問題を修正",
+    "更新確認プログラムを整理"
   ]
 }
