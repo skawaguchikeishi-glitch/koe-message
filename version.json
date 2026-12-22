@@ -1,7 +1,7 @@
 {
-  "version": "1.6.2",
+  "version": "1.6.3",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "手書き文字の認識処理を改善。画像を拡大・補正し、3種類の認識方法を試して結果を選ぶように変更"
+    "手書き入力・文字認識機能を削除し、文字入力を中心とした画面に整理"
   ]
 }
