@@ -1,8 +1,12 @@
 {
-  "version": "1.6.4",
+  "version": "1.6.5",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
     "更新ボタンが消えない問題を修正",
     "更新確認プログラムを整理"
+  ],
+  "notes": [
+    "全画面表示ボタンをメッセージ欄のすぐ下に戻しました",
+    "相手に見せる画面を開きやすくしました"
   ]
 }
