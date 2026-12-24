@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.6.4">
+<meta name="app-version" content="1.6.5">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.6.4</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.6.5</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -155,6 +155,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
     <button class="clear" id="clearMessage">クリア</button>
   </div>
   <div class="message" id="messageOutput">ここにメッセージが表示されます</div>
+  <button class="show" id="fullScreenButton" type="button" style="width:100%;margin:10px 0">全画面で相手に見せる</button>
   <div class="tools-panel">
     <select id="themeSelect" aria-label="画面テーマ"><option value="default">テーマ：標準</option><option value="sky">空</option><option value="ocean">海</option><option value="night">夜空</option><option value="sakura">桜</option></select>
     <select id="effectSelect" aria-label="スタンプエフェクト"><option value="sparkle">エフェクト：キラキラ</option><option value="heart">ハート</option><option value="flower">花</option><option value="star">星</option></select>
@@ -217,7 +218,6 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
     </div>
     <div class="voice-status" id="voiceStatus" aria-live="polite">まだ録音されていません。</div>
   </section>
-  <button class="show" id="fullScreenButton" style="width:100%">全画面で相手に見せる</button>
     </section>
     <section class="sticker-panel">
       <div class="section-title"><h2>気持ちスタンプ</h2><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 効果音 ON</button></div>
@@ -255,7 +255,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.6.4";
+ const APP_VERSION = "1.6.5";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
