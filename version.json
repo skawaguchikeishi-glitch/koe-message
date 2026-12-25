@@ -1,11 +1,11 @@
 {
-  "version": "1.6.6",
+  "version": "1.6.7",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
     "更新ボタンが消えない問題を修正",
     "更新確認プログラムを整理"
   ],
   "notes": [
-    "ワンタッチ返信を削除しました"
+    "スタンプの文字変更・削除ボタンを一覧の上に移動しました"
   ]
 }
