@@ -1,11 +1,12 @@
 {
-  "version": "1.6.7",
+  "version": "1.6.8",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
     "更新ボタンが消えない問題を修正",
     "更新確認プログラムを整理"
   ],
   "notes": [
-    "スタンプの文字変更・削除ボタンを一覧の上に移動しました"
+    "夜空テーマの文字色を白から淡い青紫に変更しました",
+    "全画面表示の文字色も合わせて調整しました"
   ]
 }
