@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.7.0">
+<meta name="app-version" content="1.7.1">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.0</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.1</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -163,10 +163,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   </div>
   <div class="section-title"><h2>お知らせ履歴</h2><span class="help">アップデートのお知らせ</span></div>
   <div class="announcement-list" id="announcementList"><span class="help">まだお知らせはありません</span></div>
-  <div class="section-title"><h2>メッセージ履歴</h2><span class="help">表示した言葉を保存</span></div>
-  <div class="history-list" id="historyList"><span class="help">まだ履歴はありません</span></div>
-
-  <section class="feature-panel" aria-labelledby="moodHeading">
+<section class="feature-panel" aria-labelledby="moodHeading">
     <h2 id="moodHeading">⑤ 今日の気持ち記録</h2>
     <p class="feature-help">日付を選んで、その日の気持ちを記録できるよ。記録はこのブラウザに保存されるよ。</p>
     <div class="mood-toolbar">
@@ -242,7 +239,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.7.0";
+ const APP_VERSION = "1.7.1";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -398,7 +395,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    const v=input.value.trim();if(!v)return false;
    if(!historyItems.includes(v)){historyItems.unshift(v);historyItems=historyItems.slice(0,12);}
    if(typingEnabled){typeMessage(output,v);}else{output.textContent=v;}
-   saveAll();renderHistory();return true;
+   saveAll();return true;
  }
 
  // ワンタッチ返信：押した文章を入力欄と表示欄に反映する。
@@ -462,11 +459,6 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  function typeMessage(target,value){
    target.classList.add("typing-cursor");target.textContent="";
    let i=0;const step=()=>{if(i>=value.length){target.classList.remove("typing-cursor");return;}target.textContent+=value.charAt(i++);setTimeout(step,Math.min(65,Math.max(18,4200/Math.max(value.length,1))));};step();
- }
- function renderHistory(){
-   const list=$("historyList");list.replaceChildren();
-   if(!historyItems.length){const empty=document.createElement("span");empty.className="help";empty.textContent="まだ履歴はありません";list.append(empty);return;}
-   historyItems.forEach((value,index)=>{const row=document.createElement("div");row.className="history-item";const use=document.createElement("button");use.textContent=value;use.addEventListener("click",()=>{input.value=value;display();});const del=document.createElement("button");del.textContent="削除";del.addEventListener("click",()=>{historyItems.splice(index,1);saveAll();renderHistory();});row.append(use,del);list.append(row);});
  }
  function applyTheme(){
    const themes={default:["#f3f6fb","#243044","#ffffff"],sky:["#eaf5ff","#23415f","#ffffff"],ocean:["#e5f7f7","#164b50","#f7ffff"],night:["#202943","#60a5fa","#34415f"],sakura:["#fff0f5","#603b50","#fffafd"]};
@@ -805,7 +797,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    $("fullScreenButton").disabled=true;
    $("fullScreenButton").title="全画面表示は現在利用できません";
  }
- renderPhrases();renderStickers();renderHistory();renderAnnouncements();applyTheme();
+ renderPhrases();renderStickers();renderAnnouncements();applyTheme();
 // 初回描画がブラウザ側の復元処理などと競合した場合に備え、画面表示後にも一覧を再描画する。
 requestAnimationFrame(()=>{renderPhrases();renderStickers();});
 setTimeout(()=>{renderPhrases();renderStickers();},300);
