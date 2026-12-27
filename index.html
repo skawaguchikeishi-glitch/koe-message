@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.7.6">
+<meta name="app-version" content="1.7.7">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -35,10 +35,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .mood-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .mood-weekday,.mood-day{min-width:0;text-align:center;padding:7px 2px;font-size:13px}
 .mood-weekday{color:#64748b;font-weight:700}
-.mood-day{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mood-day{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}position:relative;justify-content:flex-start;padding-top:7px;overflow:hidden
 .mood-day.selected{outline:2px solid #2563eb;background:#eff6ff}
 .mood-day.today{border-color:#60a5fa}
-.mood-day .mood-marks{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}.mood-day .mood-mark{font-size:17px;line-height:1.1}
+.mood-day .mood-marks{position:absolute;top:3px;right:4px;display:flex;align-items:center;justify-content:flex-end;gap:2px;flex-wrap:wrap;max-width:65%}.mood-day .mood-mark{font-size:13px;line-height:1}.mood-day .mood-mark{font-size:17px;line-height:1.1}
 .mood-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .mood-choice{flex:1 1 95px;padding:10px 6px;font-size:14px}
 .mood-choice span{display:block;font-size:23px}
@@ -132,7 +132,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.6</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.7</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -249,7 +249,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.7.6";
+ const APP_VERSION = "1.7.7";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
