@@ -1,8 +1,7 @@
 {
-  "version": "1.7.0",
+  "version": "1.7.1",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "夜空テーマの文字色を、薄い水色から、より濃く鮮やかな青色に変更しました",
-    "全画面表示の文字色も同じ青色に変更しました"
+    "メッセージ履歴を画面から削除しました"
   ]
 }
