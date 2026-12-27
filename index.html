@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.7.5">
+<meta name="app-version" content="1.7.6">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -48,7 +48,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .section-title h2{font-size:18px;margin:0}.help{color:#64748b;font-size:13px}
 .sound-toggle{background:#e8efff;color:#174ea6;font-size:13px;padding:8px 11px;border:1px solid #cbdaf5}.sound-toggle[aria-pressed="false"]{background:#eef0f3;color:#64748b}
 .closing-card{max-width:760px;margin:6px auto 8px;padding:8px 14px;border-radius:20px;background:linear-gradient(135deg,#e8f2ff,#f3eaff);text-align:center;border:1px solid #dce5f4}.closing-icons{font-size:18px;letter-spacing:5px;margin-bottom:4px}.closing-card h2{font-size:15px;margin:0 0 5px;color:#24446f}.closing-card p{margin:0;color:#526078;line-height:1.6;font-size:12px}
-.phrases{display:flex;flex-direction:column;gap:8px}
+.phrases{display:flex;flex-direction:column;gap:8px}.phrase-panel .phrases{max-height: min(62vh, 560px);overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 2px 2px;scrollbar-gutter:stable}.phrase-panel .phrases::-webkit-scrollbar{width:8px}.phrase-panel .phrases::-webkit-scrollbar-thumb{background:#b8c7dc;border-radius:999px}.phrase-panel .phrases::-webkit-scrollbar-track{background:#edf2f8;border-radius:999px}
 .phrase{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dce3ed;border-radius:12px;padding:6px}
 .phrase.phrase-added{position:relative;animation:phraseAdded .55s cubic-bezier(.2,.8,.2,1) both;border-color:#60a5fa;background:#eff6ff;box-shadow:0 0 0 3px #bfdbfe}
 .phrase.phrase-added::after{content:"追加したよ！";position:absolute;right:8px;top:-10px;background:#2563eb;color:white;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;animation:phraseBadge 1.35s ease both;pointer-events:none}
@@ -132,7 +132,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.5</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.6</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -249,7 +249,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.7.5";
+ const APP_VERSION = "1.7.6";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
