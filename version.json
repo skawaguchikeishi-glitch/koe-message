@@ -1,8 +1,7 @@
 {
-  "version": "1.7.6",
+  "version": "1.7.7",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "よく使う言葉の一覧をスクロール式に変更",
-    "言葉をたくさん追加しても他の機能へ移動しやすく改善"
+    "カレンダーの気持ち・メモのマークを日付枠の右上に表示"
   ]
 }
