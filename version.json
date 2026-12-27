@@ -1,8 +1,7 @@
 {
-  "version": "1.7.3",
+  "version": "1.7.4",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "全画面表示にも「声に出す」と声の選択を追加",
-    "カレンダーをボタンで開閉できるように変更"
+    "よく使う言葉に追加したとき、追加した行がふわっと光って「追加したよ！」と表示される演出を追加"
   ]
 }
