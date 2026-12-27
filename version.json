@@ -1,7 +1,7 @@
 {
-  "version": "1.7.8",
+  "version": "1.7.9",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "カレンダーを開くボタンを画面右上に移動"
+    "カレンダーボタンの説明文字をなくし、アイコンだけに変更"
   ]
 }
