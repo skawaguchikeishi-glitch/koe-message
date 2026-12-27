@@ -1,7 +1,8 @@
 {
-  "version": "1.7.1",
+  "version": "1.7.2",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "メッセージ履歴を画面から削除しました"
+    "録音・気持ち記録の見出し番号を削除",
+    "カレンダーに気持ちスタンプと文章メモのマークを別々に表示"
   ]
 }
