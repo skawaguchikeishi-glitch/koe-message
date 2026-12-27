@@ -1,8 +1,8 @@
 {
-  "version": "1.7.5",
+  "version": "1.7.6",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "更新判定のバージョン情報を修正",
-    "更新ボタンを押したときに最新版を開く処理を整理"
+    "よく使う言葉の一覧をスクロール式に変更",
+    "言葉をたくさん追加しても他の機能へ移動しやすく改善"
   ]
 }
