@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.7.2">
+<meta name="app-version" content="1.7.3">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -67,7 +67,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .fullscreen .clear{background:var(--fullscreen-button-bg,#e5e7eb);color:var(--fullscreen-button-text,#222)}
 .fullscreen .size-controls button{background:var(--fullscreen-button-bg,#e8efff);color:var(--fullscreen-button-text,#174ea6)}
 .full-message{color:inherit}
-.full-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.full-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.full-voice-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0}.full-voice-controls button,.full-voice-controls select{font-size:15px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:var(--fullscreen-button-bg,#e8efff);color:var(--fullscreen-button-text,#174ea6)}.full-voice-controls select{max-width:100%;min-width:0}
 .size-controls{display:flex;gap:7px}.size-controls button{background:#e8efff;color:#174ea6;min-width:44px}
 .full-message{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;font-size:42px;line-height:1.5}
 #updateNotice{display:none;max-width:520px;margin:0 auto 8px;padding:14px;text-align:center;background:var(--notice-bg,#fff7d6);border:2px solid var(--notice-border,#f2c94c);border-radius:18px;box-shadow:0 6px 20px #24304418}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.2</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.3</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -163,7 +163,8 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   </div>
   <div class="section-title"><h2>お知らせ履歴</h2><span class="help">アップデートのお知らせ</span></div>
   <div class="announcement-list" id="announcementList"><span class="help">まだお知らせはありません</span></div>
-<section class="feature-panel" aria-labelledby="moodHeading">
+<button class="show" id="toggleMoodCalendar" type="button" aria-expanded="false" aria-controls="moodPanel" style="width:100%;margin:12px 0">📅 カレンダーを開く</button>
+<section class="feature-panel" id="moodPanel" aria-labelledby="moodHeading" style="display:none">
     <h2 id="moodHeading">今日の気持ち記録</h2>
     <p class="feature-help">日付を選んで、その日の気持ちを記録できるよ。記録はこのブラウザに保存されるよ。</p>
     <div class="mood-toolbar">
@@ -233,13 +234,17 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
         <button id="largerText" type="button" aria-label="文字を大きく">A＋</button>
       </div>
     </div>
+    <div class="full-voice-controls">
+      <button id="fullSpeakMessage" type="button">🔊 声に出す</button>
+      <select id="fullVoiceSelect" aria-label="全画面で読み上げる声を選ぶ"><option value="">自動で選ぶ</option></select>
+    </div>
     <div class="full-message" id="fullMessage">ここにメッセージが表示されます</div>
   </section>
   <p style="font-size:12px;color:#64748b;margin-top:18px">入力内容・定型文はこのブラウザに自動保存されます。</p>
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.7.2";
+ const APP_VERSION = "1.7.3";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -499,7 +504,14 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  $("typingToggle").addEventListener("click",()=>{typingEnabled=!typingEnabled;$("typingToggle").textContent=typingEnabled?"⌨️ 文字演出 ON":"⌨️ 文字演出 OFF";$("typingToggle").setAttribute("aria-pressed",String(typingEnabled));saveAll();});
  // 日付ごとの気持ちカレンダー
  function dateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
- function renderMoodCalendar(){
+ $("toggleMoodCalendar").addEventListener("click",()=>{
+    const panel=$("moodPanel"),opening=panel.style.display==="none";
+    panel.style.display=opening?"block":"none";
+    $("toggleMoodCalendar").textContent=opening?"📅 カレンダーを閉じる":"📅 カレンダーを開く";
+    $("toggleMoodCalendar").setAttribute("aria-expanded",String(opening));
+    if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  function renderMoodCalendar(){
    const year=moodMonthDate.getFullYear(),month=moodMonthDate.getMonth();
    $("moodMonth").textContent=year+"年"+(month+1)+"月";
    const calendar=$("moodCalendar");calendar.replaceChildren();
@@ -768,25 +780,35 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
    });
    if([...voiceSelect.options].some(o=>o.value===previous)) voiceSelect.value=previous;
    else voiceSelect.value="";
+   syncFullVoiceSelect();
  }
+ const fullVoiceSelect=$("fullVoiceSelect");
+ function syncFullVoiceSelect(){
+   if(!fullVoiceSelect)return;
+   const selected=voiceSelect.value;
+   fullVoiceSelect.replaceChildren(...[...voiceSelect.children].map(node=>node.cloneNode(true)));
+   fullVoiceSelect.value=[...fullVoiceSelect.options].some(o=>o.value===selected)?selected:"";
+ }
+ voiceSelect.addEventListener("change",()=>{fullVoiceSelect.value=voiceSelect.value;});
+ fullVoiceSelect.addEventListener("change",()=>{voiceSelect.value=fullVoiceSelect.value;});
  if("speechSynthesis" in window){
    loadVoices();
    speechSynthesis.addEventListener?.("voiceschanged",loadVoices);
  }
- $("speakMessage").addEventListener("click",()=>{
-   const v=input.value.trim();if(!v)return;
+ function speakText(text,selector){
+   const value=(text||"").trim();if(!value)return;
    if(!("speechSynthesis" in window)){alert("このブラウザでは読み上げに対応していません。");return;}
    speechSynthesis.cancel();
-   const u=new SpeechSynthesisUtterance(v);
+   const utterance=new SpeechSynthesisUtterance(value);
    const voices=speechSynthesis.getVoices();
-   if(voiceSelect.value!=="" && voices[Number(voiceSelect.value)]){
-     u.voice=voices[Number(voiceSelect.value)];
-     u.lang=u.voice.lang || "ja-JP";
-   } else {
-     u.lang="ja-JP";
-   }
-   speechSynthesis.speak(u);
- });
+   if(selector.value!=="" && voices[Number(selector.value)]){
+     utterance.voice=voices[Number(selector.value)];
+     utterance.lang=utterance.voice.lang||"ja-JP";
+   }else utterance.lang="ja-JP";
+   speechSynthesis.speak(utterance);
+ }
+ $("speakMessage").addEventListener("click",()=>speakText(input.value,voiceSelect));
+ $("fullSpeakMessage").addEventListener("click",()=>speakText(fullMessage.textContent,fullVoiceSelect));
  $("clearMessage").addEventListener("click",()=>{input.value="";output.textContent="ここにメッセージが表示されます";saveAll();});
  // 全画面用の要素がHTMLに存在するときだけ操作を登録する。
  // 要素が欠けていても、定型文・スタンプなど通常画面の初期化を止めない。
