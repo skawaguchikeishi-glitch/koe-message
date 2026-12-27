@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.7.1">
+<meta name="app-version" content="1.7.2">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -38,7 +38,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .mood-day{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .mood-day.selected{outline:2px solid #2563eb;background:#eff6ff}
 .mood-day.today{border-color:#60a5fa}
-.mood-day .mood-mark{font-size:17px;line-height:1.1}
+.mood-day .mood-marks{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}.mood-day .mood-mark{font-size:17px;line-height:1.1}
 .mood-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .mood-choice{flex:1 1 95px;padding:10px 6px;font-size:14px}
 .mood-choice span{display:block;font-size:23px}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.1</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.7.2</span>
   </div>
   <button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button>
 </header>
@@ -164,7 +164,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <div class="section-title"><h2>お知らせ履歴</h2><span class="help">アップデートのお知らせ</span></div>
   <div class="announcement-list" id="announcementList"><span class="help">まだお知らせはありません</span></div>
 <section class="feature-panel" aria-labelledby="moodHeading">
-    <h2 id="moodHeading">⑤ 今日の気持ち記録</h2>
+    <h2 id="moodHeading">今日の気持ち記録</h2>
     <p class="feature-help">日付を選んで、その日の気持ちを記録できるよ。記録はこのブラウザに保存されるよ。</p>
     <div class="mood-toolbar">
       <button id="moodPrev" type="button" aria-label="前の月">◀</button>
@@ -192,7 +192,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 
 
   <section class="feature-panel" aria-labelledby="recordHeading">
-    <h2 id="recordHeading">⑦ 自分の声を録音</h2>
+    <h2 id="recordHeading">自分の声を録音</h2>
     <p class="feature-help">マイクの使用を許可すると、自分の声を録音して再生できるよ。録音はこの画面の中だけで使い、サーバーには送信しないよ。</p>
     <div class="voice-controls">
       <button id="recordVoice" type="button">● 録音開始</button>
@@ -239,7 +239,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.7.1";
+ const APP_VERSION = "1.7.2";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -511,15 +511,22 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
      const date=new Date(year,month,day),key=dateKey(date),record=moodRecords.find(r=>r.date===key);
      const button=document.createElement("button");button.type="button";button.className="mood-day"+(key===selectedMoodDate?" selected":"")+(key===today?" today":"");
      const number=document.createElement("span");number.textContent=String(day);button.append(number);
-     if(record){const mark=document.createElement("span");mark.className="mood-mark";mark.textContent=record.emoji;button.append(mark);}
-     button.setAttribute("aria-label",key+(record?" "+record.label:""));
+     const marks=document.createElement("span");marks.className="mood-marks";
+     if(record && record.emoji && record.emoji!=="📝"){const moodMark=document.createElement("span");moodMark.className="mood-mark";moodMark.textContent=record.emoji;moodMark.title=record.label||"気持ち";marks.append(moodMark);}
+     if(record && typeof record.note==="string" && record.note.trim()){const noteMark=document.createElement("span");noteMark.className="mood-mark";noteMark.textContent="📝";noteMark.title="文章メモ";marks.append(noteMark);}
+     if(marks.childNodes.length)button.append(marks);
+     const ariaParts=[key];if(record?.emoji && record.emoji!=="📝")ariaParts.push(record.label||"気持ち");if(record?.note?.trim())ariaParts.push("文章メモ");
+     button.setAttribute("aria-label",ariaParts.join(" "));
      button.addEventListener("click",()=>{selectedMoodDate=key;renderMoodCalendar();updateMoodStatus();});
      calendar.append(button);
    }
  }
  function updateMoodStatus(){
    const record=moodRecords.find(r=>r.date===selectedMoodDate);
-   $("moodStatus").textContent=selectedMoodDate+"："+(record?record.emoji+" "+record.label+" の記録があります。":"まだ記録はありません。気持ちを選んでね。");
+   const details=[];
+   if(record?.emoji && record.emoji!=="📝")details.push(record.emoji+" "+record.label);
+   if(record?.note?.trim())details.push("📝 文章メモ");
+   $("moodStatus").textContent=selectedMoodDate+"："+(details.length?details.join(" ／ ")+" の記録があります。":"まだ記録はありません。気持ちを選んでね。");
    $("moodNote").value=record?.note||"";
  }
  $("moodPrev").addEventListener("click",()=>{moodMonthDate=new Date(moodMonthDate.getFullYear(),moodMonthDate.getMonth()-1,1);renderMoodCalendar();});
