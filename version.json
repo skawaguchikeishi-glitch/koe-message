@@ -1,8 +1,8 @@
 {
-  "version": "1.8.0",
+  "version": "1.8.1",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "カレンダーを開いたときの説明文字を削除",
-    "エフェクトの選択欄を削除"
+    "カレンダーをページ上に重ねて表示するポップアップ形式に変更",
+    "閉じるボタンとEscapeキーで閉じられるように変更"
   ]
 }
