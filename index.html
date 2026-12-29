@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
 <title>こえのメッセージ</title>
-<meta name="app-version" content="1.8.0">
+<meta name="app-version" content="1.8.1">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#243044;font-family:system-ui,sans-serif;padding:10px 16px}
@@ -26,6 +26,10 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 .message{background:white;border:2px solid #dce3ed;border-radius:16px;padding:22px;min-height:90px;font-size:25px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
 .tools-panel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tools-panel select,.tools-panel button{background:white;border:1px solid #d5deeb;border-radius:10px;padding:9px 11px;font-size:14px;color:#243044}.history-list{display:flex;flex-direction:column;gap:7px}
 .feature-panel{margin:18px 0;padding:16px;background:#fff;border:1px solid #dce3ed;border-radius:16px}
+#moodPanel{position:fixed;z-index:1000;top:50%;left:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow-y:auto;margin:0;box-shadow:0 0 0 100vmax rgba(15,23,42,.48),0 18px 55px rgba(15,23,42,.28)}
+.mood-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#moodPanel #closeMoodCalendar{background:#edf3fc;color:#243044;padding:7px 11px;font-size:18px;line-height:1}
+@media(max-width:480px){#moodPanel{max-height:calc(100vh - 24px);width:calc(100vw - 20px)}}
 .feature-panel h2{font-size:18px;margin:0}
 .feature-help{font-size:13px;color:#64748b;line-height:1.6;margin:5px 0 12px}
 .card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -132,7 +136,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 <header class="top">
   <div style="display:flex;flex-direction:column;gap:5px">
     <h1>💬 こえのメッセージ</h1>
-    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.8.0</span>
+    <span id="updateStatus" style="font-size:12px;color:#64748b">バージョン 1.8.1</span>
   </div>
   <div style="display:flex;align-items:center;gap:8px"><button id="toggleMoodCalendar" type="button" aria-label="カレンダー" aria-expanded="false" aria-controls="moodPanel" style="background:#e8efff;color:#174ea6;width:44px;height:44px;padding:0;font-size:21px">📅</button><button class="plus" id="addPhrase" title="入力中の言葉を追加">＋</button></div>
 </header>
@@ -170,7 +174,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
   <div class="announcement-list" id="announcementList"><span class="help">まだお知らせはありません</span></div>
 
 <section class="feature-panel" id="moodPanel" aria-labelledby="moodHeading" style="display:none">
-    <h2 id="moodHeading">今日の気持ち記録</h2>
+    <div class="mood-panel-heading"><h2 id="moodHeading">今日の気持ち記録</h2><button id="closeMoodCalendar" type="button" aria-label="カレンダーを閉じる">✕</button></div>
     <p class="feature-help">日付を選んで、その日の気持ちを記録できるよ。記録はこのブラウザに保存されるよ。</p>
     <div class="mood-toolbar">
       <button id="moodPrev" type="button" aria-label="前の月">◀</button>
@@ -249,7 +253,7 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
 </main>
 <script>
 (() => {
- const APP_VERSION = "1.8.0";
+ const APP_VERSION = "1.8.1";
  const APP_URL = "https://skawaguchikeishi-glitch.github.io/koe-message/";
  const UPDATE_MANIFEST_URL = APP_URL + "version.json";
  const $ = id => document.getElementById(id);
@@ -509,13 +513,14 @@ textarea{width:100%;min-height:120px;padding:16px;font-size:20px;border:2px soli
  $("typingToggle").addEventListener("click",()=>{typingEnabled=!typingEnabled;$("typingToggle").textContent=typingEnabled?"⌨️ 文字演出 ON":"⌨️ 文字演出 OFF";$("typingToggle").setAttribute("aria-pressed",String(typingEnabled));saveAll();});
  // 日付ごとの気持ちカレンダー
  function dateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
- $("toggleMoodCalendar").addEventListener("click",()=>{
-    const panel=$("moodPanel"),opening=panel.style.display==="none";
-    panel.style.display=opening?"block":"none";
-    $("toggleMoodCalendar").textContent="📅";
-    $("toggleMoodCalendar").setAttribute("aria-expanded",String(opening));
-    if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});
-  });
+ function setMoodCalendarOpen(open){
+    const panel=$("moodPanel");
+    panel.style.display=open?"block":"none";
+    $("toggleMoodCalendar").setAttribute("aria-expanded",String(open));
+  }
+  $("toggleMoodCalendar").addEventListener("click",()=>setMoodCalendarOpen($("moodPanel").style.display==="none"));
+  $("closeMoodCalendar").addEventListener("click",()=>setMoodCalendarOpen(false));
+  document.addEventListener("keydown",event=>{if(event.key==="Escape" && $("moodPanel").style.display!=="none")setMoodCalendarOpen(false);});
   function renderMoodCalendar(){
    const year=moodMonthDate.getFullYear(),month=moodMonthDate.getMonth();
    $("moodMonth").textContent=year+"年"+(month+1)+"月";
