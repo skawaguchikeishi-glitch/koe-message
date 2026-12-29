@@ -1,7 +1,8 @@
 {
-  "version": "1.7.9",
+  "version": "1.8.0",
   "appUrl": "https://skawaguchikeishi-glitch.github.io/koe-message/",
   "releaseNotes": [
-    "カレンダーボタンの説明文字をなくし、アイコンだけに変更"
+    "カレンダーを開いたときの説明文字を削除",
+    "エフェクトの選択欄を削除"
   ]
 }
